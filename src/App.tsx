@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   PackageOpen,
@@ -15,8 +15,6 @@ import {
   Download,
   Gamepad2,
   ArrowLeft,
-  Pause,
-  Play,
 } from 'lucide-react';
 import { FestiveCard, RawCardManifest, RARITY_CONFIG } from './types';
 import { buildBalancedPacks, enrichCards } from './utils/cardData';
@@ -29,7 +27,6 @@ import { CardModal } from './components/CardModal';
 import { GuideBanner } from './components/GuideBanner';
 import { ChristmasSlot } from './components/ChristmasSlot';
 import { SurpriseModal } from './components/SurpriseModal';
-import { CHRISTMAS_STATIONS, RadioPlayer } from './components/RadioPlayer';
 
 type View = 'home' | 'packs' | 'slot' | 'album';
 type AlbumFilter = 'all' | 'legendary' | 'favorites';
@@ -59,13 +56,6 @@ export function App() {
   const [view, setView] = useState<View>('home');
   const [albumFilter, setAlbumFilter] = useState<AlbumFilter>('all');
   const [soundOn, setSoundOn] = useState(true);
-
-  // Persistent background audio-only Christmas Web Radio
-  const radioRef = useRef<HTMLAudioElement | null>(null);
-  const [stationIdx, setStationIdx] = useState(0);
-  const [radioPlaying, setRadioPlaying] = useState(false);
-  const [radioBuffering, setRadioBuffering] = useState(false);
-  const [radioError, setRadioError] = useState<string | null>(null);
 
   // Active pack-opening reveal state
   const [isRipping, setIsRipping] = useState(false);
@@ -147,47 +137,6 @@ export function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [view, showPackSummary]);
-
-  const startRadioStream = (idx: number) => {
-    const audio = radioRef.current;
-    const st = CHRISTMAS_STATIONS[idx];
-    if (!audio || !st) return;
-    setRadioError(null);
-    setRadioBuffering(true);
-    if (audio.src !== st.streamUrl) {
-      audio.src = st.streamUrl;
-      audio.load();
-    }
-    audio.volume = 0.72;
-    audio
-      .play()
-      .then(() => {
-        setRadioPlaying(true);
-        setRadioBuffering(false);
-      })
-      .catch(() => {
-        setRadioPlaying(false);
-        setRadioBuffering(false);
-        setRadioError('Tocca di nuovo ▶ per avviare lo streaming');
-      });
-  };
-
-  const handleToggleRadio = () => {
-    const audio = radioRef.current;
-    if (!audio) return;
-    if (radioPlaying || radioBuffering) {
-      audio.pause();
-      setRadioPlaying(false);
-      setRadioBuffering(false);
-    } else {
-      startRadioStream(stationIdx);
-    }
-  };
-
-  const handleSelectStation = (idx: number) => {
-    setStationIdx(idx);
-    startRadioStream(idx);
-  };
 
   const cardMap = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const unlockedSet = useMemo(() => new Set(unlockedIds), [unlockedIds]);
@@ -352,23 +301,6 @@ export function App() {
     <div className={`min-h-screen festive-bg relative flex flex-col ${hideBottomNav ? 'pb-5' : 'pb-20 sm:pb-10'}`}>
       <Snowfall />
 
-      {/* Persistent Audio-Only Christmas Radio Element (never stops on navigation!) */}
-      <audio
-        ref={radioRef}
-        preload="none"
-        playsInline
-        onPlaying={() => {
-          setRadioPlaying(true);
-          setRadioBuffering(false);
-        }}
-        onWaiting={() => setRadioBuffering(true)}
-        onError={() => {
-          setRadioPlaying(false);
-          setRadioBuffering(false);
-          setRadioError('Stream momentaneamente occupato — prova un altro canale!');
-        }}
-      />
-
       {/* Slim Sticky Header */}
       <header className="sticky top-0 z-30 backdrop-blur-md bg-[#16060b]/82 border-b border-amber-200/10">
         <div className="max-w-5xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
@@ -421,42 +353,20 @@ export function App() {
             />
           </nav>
 
-          {/* Right: Persistent Mini Radio Toggle + SFX Toggle */}
-          <div className="flex items-center gap-1.5">
-            {view !== 'home' && (
-              <button
-                type="button"
-                onClick={handleToggleRadio}
-                aria-label={radioPlaying ? 'Pausa Radio Natale' : 'Avvia Radio Natale'}
-                className={`inline-flex items-center gap-1 px-2.5 h-8 rounded-full border text-[11px] font-bold transition-all ${
-                  radioPlaying
-                    ? 'bg-amber-300/20 border-amber-300/60 text-amber-200'
-                    : 'bg-white/[0.07] border-white/15 text-amber-100/75'
-                }`}
-              >
-                {radioPlaying ? (
-                  <Pause className="w-3 h-3 fill-current" />
-                ) : (
-                  <Play className="w-3 h-3 fill-current" />
-                )}
-                <span>Radio</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => {
-                const next = !soundOn;
-                setSoundOn(next);
-                festiveAudio.enabled = next;
-                if (next) festiveAudio.playSleighJingle(0.11);
-              }}
-              aria-label={soundOn ? 'Disattiva effetti sonori' : 'Attiva effetti sonori'}
-              className="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/15 flex items-center justify-center text-amber-200 transition-colors"
-            >
-              {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 opacity-60" />}
-            </button>
-          </div>
+          {/* Right: SFX Toggle */}
+          <button
+            type="button"
+            onClick={() => {
+              const next = !soundOn;
+              setSoundOn(next);
+              festiveAudio.enabled = next;
+              if (next) festiveAudio.playSleighJingle(0.11);
+            }}
+            aria-label={soundOn ? 'Disattiva effetti sonori' : 'Attiva effetti sonori'}
+            className="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/15 flex items-center justify-center text-amber-200 transition-colors"
+          >
+            {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 opacity-60" />}
+          </button>
         </div>
       </header>
 
@@ -471,22 +381,10 @@ export function App() {
               </div>
               <div className="mt-2.5">
                 <GuideBanner
-                  text="Avvia la musica natalizia qui sotto e scegli un gioco! 🎄"
+                  text="Scegli un gioco e crea le tue Cartoline o Photobooth HD! 🎄"
                   highlight={unlockedIds.length === 0}
                 />
               </div>
-            </div>
-
-            {/* Audio-Only Continuous Christmas Radio Player */}
-            <div className="w-full mb-3.5">
-              <RadioPlayer
-                stationIndex={stationIdx}
-                isPlaying={radioPlaying}
-                isBuffering={radioBuffering}
-                errorMsg={radioError}
-                onTogglePlay={handleToggleRadio}
-                onSelectStation={handleSelectStation}
-              />
             </div>
 
             {/* 2 Big Irresistible Christmas Game Cards */}
