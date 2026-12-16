@@ -11,29 +11,39 @@ import {
   RotateCcw,
   ChevronRight,
   LayoutGrid,
-  Heart,
   Trophy,
   Download,
+  Gamepad2,
+  Music,
+  Gift,
+  ArrowLeft,
 } from 'lucide-react';
 import { FestiveCard, RawCardManifest, RARITY_CONFIG } from './types';
 import { buildBalancedPacks, enrichCards } from './utils/cardData';
 import { festiveAudio } from './utils/sounds';
+import { CHRISTMAS_SONGS, ChristmasSong } from './utils/songs';
 import { Snowfall } from './components/Snowfall';
 import { FestiveLogo } from './components/FestiveLogo';
 import { BoosterPack } from './components/BoosterPack';
 import { HoloCard } from './components/HoloCard';
 import { CardModal } from './components/CardModal';
+import { GuideBanner } from './components/GuideBanner';
+import { ChristmasSlot } from './components/ChristmasSlot';
+import { SongRewardModal } from './components/SongRewardModal';
+import { SongsJukebox } from './components/SongsJukebox';
 
-type Tab = 'packs' | 'album' | 'showcase';
+type View = 'home' | 'packs' | 'slot' | 'album' | 'songs';
 type AlbumFilter = 'all' | 'legendary' | 'favorites';
 
-const STORAGE_KEY = 'samsonite_natale_2026_v1';
+const STORAGE_KEY = 'samsonite_natale_2026_v2';
 
 interface SavedState {
   packs: string[][];
   openedPackCount: number;
   unlockedIds: string[];
   favoriteIds: string[];
+  unlockedSongIds: string[];
+  jackpotsWon: number;
 }
 
 export function App() {
@@ -44,8 +54,10 @@ export function App() {
   const [openedPackCount, setOpenedPackCount] = useState(0);
   const [unlockedIds, setUnlockedIds] = useState<string[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [unlockedSongIds, setUnlockedSongIds] = useState<string[]>([]);
+  const [jackpotsWon, setJackpotsWon] = useState(0);
 
-  const [tab, setTab] = useState<Tab>('packs');
+  const [view, setView] = useState<View>('home');
   const [albumFilter, setAlbumFilter] = useState<AlbumFilter>('all');
   const [soundOn, setSoundOn] = useState(true);
 
@@ -53,10 +65,16 @@ export function App() {
   const [isRipping, setIsRipping] = useState(false);
   const [activePackCards, setActivePackCards] = useState<FestiveCard[] | null>(null);
   const [revealIndex, setRevealIndex] = useState(0);
+  const [packRewardClaimed, setPackRewardClaimed] = useState(false);
   const [showPackSummary, setShowPackSummary] = useState(false);
 
-  // Fullscreen modal inspection
+  // Fullscreen modals
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [rewardPopup, setRewardPopup] = useState<{
+    song: ChristmasSong;
+    source: 'pack' | 'slot';
+    winningCard?: FestiveCard | null;
+  } | null>(null);
 
   useEffect(() => {
     fetch('./cards_manifest.json')
@@ -67,15 +85,20 @@ export function App() {
 
         const validIds = new Set(enriched.map((c) => c.id));
         try {
-          const savedRaw = localStorage.getItem(STORAGE_KEY);
+          // Support migrating v1 progress seamlessly if present
+          const savedRaw =
+            localStorage.getItem(STORAGE_KEY) ||
+            localStorage.getItem('samsonite_natale_2026_v1');
           if (savedRaw) {
-            const saved: SavedState = JSON.parse(savedRaw);
+            const saved: Partial<SavedState> = JSON.parse(savedRaw);
             const savedCount = saved.packs?.reduce((acc, p) => acc + p.length, 0) || 0;
-            if (savedCount === enriched.length) {
+            if (savedCount === enriched.length && saved.packs) {
               setPacks(saved.packs);
               setOpenedPackCount(saved.openedPackCount || 0);
               setUnlockedIds((saved.unlockedIds || []).filter((id) => validIds.has(id)));
               setFavoriteIds((saved.favoriteIds || []).filter((id) => validIds.has(id)));
+              setUnlockedSongIds(saved.unlockedSongIds || []);
+              setJackpotsWon(saved.jackpotsWon || 0);
               setLoading(false);
               return;
             }
@@ -95,13 +118,20 @@ export function App() {
 
   useEffect(() => {
     if (cards.length === 0 || packs.length === 0) return;
-    const state: SavedState = { packs, openedPackCount, unlockedIds, favoriteIds };
+    const state: SavedState = {
+      packs,
+      openedPackCount,
+      unlockedIds,
+      favoriteIds,
+      unlockedSongIds,
+      jackpotsWon,
+    };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       // Ignore quota errors
     }
-  }, [cards.length, packs, openedPackCount, unlockedIds, favoriteIds]);
+  }, [cards.length, packs, openedPackCount, unlockedIds, favoriteIds, unlockedSongIds, jackpotsWon]);
 
   useEffect(() => {
     festiveAudio.enabled = soundOn;
@@ -109,7 +139,7 @@ export function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [tab, showPackSummary]);
+  }, [view, showPackSummary]);
 
   const cardMap = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const unlockedSet = useMemo(() => new Set(unlockedIds), [unlockedIds]);
@@ -119,23 +149,50 @@ export function App() {
   const nextPackSize = packs[openedPackCount]?.length ?? 6;
   const completionPct = cards.length > 0 ? Math.round((unlockedIds.length / cards.length) * 100) : 0;
 
-  const toggleFavorite = (id: string) => {
+  const navigateTo = (nextView: View) => {
     festiveAudio.playTap();
+    if (nextView !== 'packs') {
+      setActivePackCards(null);
+      setShowPackSummary(false);
+    }
+    setView(nextView);
+  };
+
+  const toggleFavorite = (id: string) => {
+    const adding = !favoriteIds.includes(id);
+    festiveAudio.playFavorite(adding);
     setFavoriteIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
 
-  const fireHolidayConfetti = (isLegendary: boolean) => {
+  const fireHolidayConfetti = (isBig: boolean) => {
     confetti({
-      particleCount: isLegendary ? 85 : 40,
-      spread: isLegendary ? 75 : 52,
+      particleCount: isBig ? 90 : 42,
+      spread: isBig ? 78 : 54,
       origin: { y: 0.62 },
-      colors: isLegendary
+      colors: isBig
         ? ['#ffe89e', '#f5bd42', '#ff4d6d', '#ffffff', '#38d39f']
         : ['#ffe599', '#e53955', '#ffffff'],
       disableForReducedMotion: true,
     });
+  };
+
+  /** Unlocks the next locked Christmas song (or picks a festive one if all 6 are already unlocked) */
+  const grantChristmasSongReward = (source: 'pack' | 'slot', winningCard?: FestiveCard | null) => {
+    const lockedSong = CHRISTMAS_SONGS.find((s) => !unlockedSongIds.includes(s.id));
+    const chosen =
+      lockedSong ||
+      CHRISTMAS_SONGS[Math.floor(Math.random() * CHRISTMAS_SONGS.length)];
+
+    if (lockedSong) {
+      setUnlockedSongIds((prev) =>
+        prev.includes(lockedSong.id) ? prev : [...prev, lockedSong.id]
+      );
+    }
+    festiveAudio.playGiftUnlock();
+    fireHolidayConfetti(true);
+    setRewardPopup({ song: chosen, source, winningCard: winningCard || null });
   };
 
   const handleOpenPack = () => {
@@ -155,6 +212,7 @@ export function App() {
       setUnlockedIds((prev) => Array.from(new Set([...prev, ...packIds])));
       setActivePackCards(pulledCards);
       setRevealIndex(0);
+      setPackRewardClaimed(false);
       setShowPackSummary(false);
 
       if (pulledCards[0]) {
@@ -168,6 +226,11 @@ export function App() {
     const nextIdx = revealIndex + 1;
     if (nextIdx >= activePackCards.length) {
       setShowPackSummary(true);
+      // Completed scrolling through every photo in this pack -> Unlock Christmas Song Surprise!
+      if (!packRewardClaimed) {
+        setPackRewardClaimed(true);
+        grantChristmasSongReward('pack');
+      }
       return;
     }
     setRevealIndex(nextIdx);
@@ -180,6 +243,12 @@ export function App() {
     }
   };
 
+  const handleSlotJackpot = (winningCard: FestiveCard) => {
+    setJackpotsWon((j) => j + 1);
+    setUnlockedIds((prev) => (prev.includes(winningCard.id) ? prev : [...prev, winningCard.id]));
+    grantChristmasSongReward('slot', winningCard);
+  };
+
   const handleUnlockAll = () => {
     festiveAudio.playCardReveal('legendary');
     fireHolidayConfetti(true);
@@ -190,12 +259,13 @@ export function App() {
   };
 
   const handleResetProgress = () => {
+    festiveAudio.playSleighJingle(0.1);
     setPacks(buildBalancedPacks(cards, 6));
     setOpenedPackCount(0);
     setUnlockedIds([]);
     setActivePackCards(null);
     setShowPackSummary(false);
-    setTab('packs');
+    setView('packs');
   };
 
   const filteredAlbumCards = useMemo(() => {
@@ -215,24 +285,15 @@ export function App() {
     ? unlockedCardsOrdered.findIndex((c) => c.id === selectedCard.id)
     : -1;
 
-  const legendaryCards = useMemo(
-    () => cards.filter((c) => c.rarity === 'legendary'),
-    [cards]
-  );
-  const favoriteCards = useMemo(
-    () => cards.filter((c) => favoriteSet.has(c.id)),
-    [cards, favoriteSet]
-  );
-
-  // Hide floating bottom nav during focused card-by-card reveal so the photo gets maximum iPhone space!
-  const hideBottomNav = Boolean(activePackCards && !showPackSummary);
+  // Hide bottom nav during focused pack reveal so photos dominate iPhone!
+  const hideBottomNav = Boolean(view === 'packs' && activePackCards && !showPackSummary);
 
   if (loading) {
     return (
       <div className="min-h-screen festive-bg flex flex-col items-center justify-center p-6 text-center">
         <FestiveLogo size="lg" />
         <p className="mt-6 text-sm text-amber-200/75 animate-pulse">
-          Preparando le bustine di Natale...
+          Preparando la festa di Natale...
         </p>
       </div>
     );
@@ -243,46 +304,73 @@ export function App() {
       <Snowfall />
 
       {/* Slim Sticky Header */}
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-[#16060b]/80 border-b border-amber-200/10">
+      <header className="sticky top-0 z-30 backdrop-blur-md bg-[#16060b]/82 border-b border-amber-200/10">
         <div className="max-w-5xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setTab('packs');
-              setActivePackCards(null);
-            }}
-            className="text-left focus:outline-none pt-0.5"
-          >
-            <FestiveLogo size="sm" showSubtitle={false} />
-          </button>
+          <div className="flex items-center gap-2">
+            {(view === 'packs' || view === 'slot') && !hideBottomNav && (
+              <button
+                type="button"
+                onClick={() => navigateTo('home')}
+                aria-label="Torna ai giochi"
+                className="sm:hidden w-8 h-8 rounded-full bg-white/[0.07] border border-white/15 flex items-center justify-center text-amber-200"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => navigateTo('home')}
+              className="text-left focus:outline-none pt-0.5"
+            >
+              <FestiveLogo size="sm" showSubtitle={false} />
+            </button>
+          </div>
 
           {/* Desktop Center Navigation */}
           <nav className="hidden sm:flex items-center gap-1 bg-white/[0.05] p-1 rounded-full border border-white/10">
             <NavPill
-              active={tab === 'packs'}
-              onClick={() => setTab('packs')}
+              active={view === 'home'}
+              onClick={() => navigateTo('home')}
+              icon={<Gamepad2 className="w-4 h-4" />}
+              label="Giochi"
+            />
+            <NavPill
+              active={view === 'packs'}
+              onClick={() => navigateTo('packs')}
               icon={<PackageOpen className="w-4 h-4" />}
               label="Bustine"
               badge={packsRemaining > 0 ? String(packsRemaining) : undefined}
             />
             <NavPill
-              active={tab === 'album'}
-              onClick={() => setTab('album')}
+              active={view === 'slot'}
+              onClick={() => navigateTo('slot')}
+              icon={<Sparkles className="w-4 h-4" />}
+              label="Slot Natale"
+            />
+            <NavPill
+              active={view === 'album'}
+              onClick={() => navigateTo('album')}
               icon={<BookOpen className="w-4 h-4" />}
               label={`Album (${unlockedIds.length}/${cards.length})`}
             />
             <NavPill
-              active={tab === 'showcase'}
-              onClick={() => setTab('showcase')}
-              icon={<Sparkles className="w-4 h-4" />}
-              label="Live & Top"
+              active={view === 'songs'}
+              onClick={() => navigateTo('songs')}
+              icon={<Music className="w-4 h-4" />}
+              label="Brani"
+              badge={`${unlockedSongIds.length}/${CHRISTMAS_SONGS.length}`}
             />
           </nav>
 
-          {/* Right: Sound Toggle only (keeps mobile header ultra-clean) */}
+          {/* Right: Sound Toggle */}
           <button
             type="button"
-            onClick={() => setSoundOn((s) => !s)}
+            onClick={() => {
+              const next = !soundOn;
+              setSoundOn(next);
+              festiveAudio.enabled = next;
+              if (next) festiveAudio.playSleighJingle(0.11);
+            }}
             aria-label={soundOn ? 'Disattiva suoni' : 'Attiva suoni'}
             className="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/15 flex items-center justify-center text-amber-200 transition-colors"
           >
@@ -292,27 +380,149 @@ export function App() {
       </header>
 
       {/* Main Content Stage */}
-      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pt-3 sm:pt-6">
-        {/* ================= TAB 1: BOOSTER PACK OPENER ================= */}
-        {tab === 'packs' && (
-          <section className="flex flex-col items-center">
-            {/* Compact Progress Strip when idle */}
-            {!activePackCards && (
-              <div className="w-full max-w-xs text-center mb-4 sm:mb-6">
-                <div className="hidden sm:block mb-3">
-                  <FestiveLogo size="lg" showSubtitle={true} />
-                </div>
-                <div className="flex items-center justify-between text-[11px] font-semibold text-amber-200/85 mb-1">
-                  <span>🎄 Album Natale 2026</span>
-                  <span>
-                    {unlockedIds.length} / {cards.length}
+      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pt-3.5 sm:pt-6">
+        {/* ================= VIEW 0: FESTIVE GAME SELECTOR HUB ================= */}
+        {view === 'home' && (
+          <section className="max-w-2xl mx-auto flex flex-col items-center">
+            <div className="text-center mb-4 sm:mb-6">
+              <div className="pt-2">
+                <FestiveLogo size="lg" showSubtitle={true} />
+              </div>
+              <div className="mt-3">
+                <GuideBanner
+                  text={
+                    unlockedSongIds.length === 0
+                      ? 'Scegli un gioco e vinci i Brani di Natale regalo! 🎵'
+                      : `Brani sbloccati: ${unlockedSongIds.length}/${CHRISTMAS_SONGS.length} — continua a giocare! 🎁`
+                  }
+                  highlight={unlockedSongIds.length === 0}
+                />
+              </div>
+            </div>
+
+            {/* 2 Big Irresistible Christmas Game Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full">
+              {/* Game 1: Figurine Live Booster Packs */}
+              <button
+                type="button"
+                onClick={() => {
+                  festiveAudio.playSleighJingle(0.1);
+                  navigateTo('packs');
+                }}
+                className="group relative overflow-hidden rounded-[26px] p-5 text-left border-2 border-amber-300/50 bg-gradient-to-br from-[#781026] via-[#410715] to-[#1a050b] shadow-[0_18px_42px_rgba(0,0,0,0.6)] hover:border-amber-200 active:scale-[0.985] transition-all"
+              >
+                <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-amber-300/15 blur-2xl pointer-events-none" />
+                <div className="flex items-start justify-between gap-2">
+                  <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-[#26070f] text-2xl shadow-lg group-hover:scale-105 transition-transform">
+                    📦
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-black/40 border border-amber-300/35 text-[10px] font-extrabold text-amber-200">
+                    {unlockedIds.length}/{cards.length} foto
                   </span>
                 </div>
-                <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-yellow-200 transition-all duration-500"
-                    style={{ width: `${completionPct}%` }}
-                  />
+
+                <h2 className="mt-3.5 font-display text-xl font-bold gold-text">
+                  Bustine di Figurine Live
+                </h2>
+                <p className="mt-1 text-xs text-amber-100/80 leading-relaxed">
+                  Strappa le bustine, scopri tutte le <strong>89 figurine vive</strong> stile Harry Potter e completa ogni pacchetto per sbloccare una <strong>Canzone di Natale</strong>!
+                </p>
+
+                <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 group-hover:translate-x-1 transition-transform">
+                  <span>Gioca alle Bustine</span>
+                  <ChevronRight className="w-4 h-4" />
+                </div>
+              </button>
+
+              {/* Game 2: Samsonite Christmas Slot Machine */}
+              <button
+                type="button"
+                onClick={() => {
+                  festiveAudio.playSleighJingle(0.1);
+                  navigateTo('slot');
+                }}
+                className="group relative overflow-hidden rounded-[26px] p-5 text-left border-2 border-emerald-400/45 bg-gradient-to-br from-[#0e4230] via-[#09271d] to-[#190910] shadow-[0_18px_42px_rgba(0,0,0,0.6)] hover:border-amber-200 active:scale-[0.985] transition-all"
+              >
+                <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-emerald-300/15 blur-2xl pointer-events-none" />
+                <div className="flex items-start justify-between gap-2">
+                  <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-400 to-red-600 text-white text-2xl shadow-lg group-hover:scale-105 transition-transform border border-amber-200/50">
+                    🎰
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-black/40 border border-emerald-300/35 text-[10px] font-extrabold text-emerald-200">
+                    🏆 {jackpotsWon} Jackpot
+                  </span>
+                </div>
+
+                <h2 className="mt-3.5 font-display text-xl font-bold gold-text">
+                  Slot di Natale Samsonite
+                </h2>
+                <p className="mt-1 text-xs text-amber-100/80 leading-relaxed">
+                  Tira la leva meccanica! Fai uscire <strong>3 foto uguali</strong> della serata per far partire la magia natalizia e scaricare un <strong>brano di Natale regalo</strong>!
+                </p>
+
+                <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 group-hover:translate-x-1 transition-transform">
+                  <span>Tira la Leva!</span>
+                  <ChevronRight className="w-4 h-4" />
+                </div>
+              </button>
+            </div>
+
+            {/* Compact Quick-Access Strip for Album & Songs */}
+            <div className="mt-4 grid grid-cols-2 gap-2.5 w-full">
+              <button
+                type="button"
+                onClick={() => navigateTo('album')}
+                className="rounded-2xl px-4 py-3 bg-white/[0.05] hover:bg-white/[0.09] border border-white/15 flex items-center justify-between text-left"
+              >
+                <div>
+                  <p className="text-xs font-extrabold text-amber-100">📖 Album Foto</p>
+                  <p className="text-[10px] text-amber-200/65">{unlockedIds.length} di {cards.length} sbloccate</p>
+                </div>
+                <ChevronRight className="w-4 h-4 text-amber-200/60" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateTo('songs')}
+                className="rounded-2xl px-4 py-3 bg-white/[0.05] hover:bg-white/[0.09] border border-white/15 flex items-center justify-between text-left"
+              >
+                <div>
+                  <p className="text-xs font-extrabold text-amber-100">🎵 Brani Regalo</p>
+                  <p className="text-[10px] text-amber-200/65">{unlockedSongIds.length} di {CHRISTMAS_SONGS.length} pronti (.mp3)</p>
+                </div>
+                <Gift className="w-4 h-4 text-amber-300/80" />
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* ================= VIEW 1: BOOSTER PACK OPENER ================= */}
+        {view === 'packs' && (
+          <section className="flex flex-col items-center">
+            {/* Step-by-Step Guide & Compact Progress when idle */}
+            {!activePackCards && (
+              <div className="w-full max-w-xs flex flex-col items-center mb-3.5 sm:mb-5 gap-2.5">
+                <GuideBanner
+                  text={
+                    packsRemaining > 0
+                      ? 'Apri la bustina e scorri tutte le 6 foto per il regalo! 🎁'
+                      : 'Hai aperto tutte le bustine! 🎉'
+                  }
+                  highlight={openedPackCount === 0}
+                />
+                <div className="w-full">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-amber-200/85 mb-1">
+                    <span>🎄 Collezione</span>
+                    <span>
+                      {unlockedIds.length} / {cards.length} ({completionPct}%)
+                    </span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-yellow-200 transition-all duration-500"
+                      style={{ width: `${completionPct}%` }}
+                    />
+                  </div>
                 </div>
               </div>
             )}
@@ -323,12 +533,13 @@ export function App() {
                 <div className="w-full max-w-3xl flex flex-col items-center animate-card-pop">
                   <div className="w-full flex items-center justify-between gap-2 mb-3">
                     <h2 className="font-display text-lg sm:text-2xl font-bold gold-text">
-                      +{activePackCards.length} nuove figurine ✨
+                      +{activePackCards.length} figurine sbloccate ✨
                     </h2>
                     {packsRemaining > 0 && (
                       <button
                         type="button"
                         onClick={() => {
+                          festiveAudio.playTap();
                           setActivePackCards(null);
                           setShowPackSummary(false);
                         }}
@@ -347,16 +558,32 @@ export function App() {
                         card={c}
                         size="sm"
                         isFavorite={favoriteSet.has(c.id)}
-                        onClick={() => setSelectedCardId(c.id)}
+                        onClick={() => {
+                          festiveAudio.playTap();
+                          setSelectedCardId(c.id);
+                        }}
                       />
                     ))}
                   </div>
                 </div>
               ) : (
-                /* Focused Full-Screen Card Reveal (Photo dominates iPhone!) */
+                /* Focused Full-Art Card Reveal + Step-by-Step Mission Guide */
                 <div className="flex flex-col items-center w-full max-w-md">
+                  {/* Slim Guide Pill telling user to scroll all photos for the surprise! */}
+                  <div className="mb-2">
+                    <GuideBanner
+                      text={
+                        revealIndex + 1 < activePackCards.length
+                          ? 'Scorri tutte le foto per la sorpresa natalizia! 🎁'
+                          : 'Ultima foto! Tocca per aprire il regalo musicale 🎵'
+                      }
+                      highlight={revealIndex + 1 === activePackCards.length}
+                      progress={{ current: revealIndex + 1, total: activePackCards.length }}
+                    />
+                  </div>
+
                   {/* Minimal Dots & Grid Shortcut */}
-                  <div className="flex items-center justify-between w-full max-w-[360px] mb-2.5 px-1">
+                  <div className="flex items-center justify-between w-full max-w-[360px] mb-2 px-1">
                     <div className="flex items-center gap-1.5">
                       {activePackCards.map((c, idx) => (
                         <button
@@ -380,7 +607,10 @@ export function App() {
 
                     <button
                       type="button"
-                      onClick={() => setShowPackSummary(true)}
+                      onClick={() => {
+                        festiveAudio.playTap();
+                        setShowPackSummary(true);
+                      }}
                       className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-200/80 hover:text-amber-100"
                     >
                       <LayoutGrid className="w-3.5 h-3.5" />
@@ -388,7 +618,7 @@ export function App() {
                     </button>
                   </div>
 
-                  {/* Huge Full-Art Card */}
+                  {/* Huge Full-Art Live Card */}
                   {activePackCards[revealIndex] && (
                     <div key={activePackCards[revealIndex].id} className="animate-card-pop">
                       <HoloCard
@@ -408,10 +638,13 @@ export function App() {
                   )}
 
                   {/* Minimal Single Action Row below Card */}
-                  <div className="mt-3.5 flex items-center gap-2.5">
+                  <div className="mt-3 flex items-center gap-2.5">
                     <button
                       type="button"
-                      onClick={() => setSelectedCardId(activePackCards[revealIndex].id)}
+                      onClick={() => {
+                        festiveAudio.playTap();
+                        setSelectedCardId(activePackCards[revealIndex].id);
+                      }}
                       aria-label="Foto intera e download"
                       className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 flex items-center justify-center text-amber-100 active:scale-95"
                     >
@@ -426,7 +659,7 @@ export function App() {
                       <span>
                         {revealIndex + 1 < activePackCards.length
                           ? `Prossima (${revealIndex + 2}/${activePackCards.length})`
-                          : 'Vedi tutte'}
+                          : '🎁 Apri Sorpresa!'}
                       </span>
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -434,7 +667,6 @@ export function App() {
                 </div>
               )
             ) : packsRemaining > 0 ? (
-              /* State B: Ready-to-rip Booster Pack */
               <BoosterPack
                 packsRemaining={packsRemaining}
                 totalPacks={packs.length}
@@ -443,7 +675,6 @@ export function App() {
                 onOpenPack={handleOpenPack}
               />
             ) : (
-              /* State C: 100% Complete */
               <div className="max-w-md w-full rounded-3xl p-6 text-center bg-gradient-to-b from-amber-500/15 to-rose-950/40 border border-amber-300/40 shadow-2xl mt-4">
                 <div className="w-14 h-14 mx-auto rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-[#290910] flex items-center justify-center shadow-lg">
                   <Trophy className="w-7 h-7" />
@@ -452,12 +683,12 @@ export function App() {
                   Album Completato! 👑
                 </h2>
                 <p className="mt-1.5 text-sm text-amber-100/80">
-                  Hai sbloccato tutte le <strong>{cards.length} figurine</strong> della cena.
+                  Hai sbloccato tutte le <strong>{cards.length} figurine</strong> della cena!
                 </p>
                 <div className="mt-5 flex items-center justify-center gap-2.5">
                   <button
                     type="button"
-                    onClick={() => setTab('album')}
+                    onClick={() => navigateTo('album')}
                     className="px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-400 text-[#26070f] font-extrabold text-xs shadow-lg"
                   >
                     Vai all’Album
@@ -476,25 +707,51 @@ export function App() {
           </section>
         )}
 
-        {/* ================= TAB 2: COMPACT PHOTO-FIRST ALBUM ================= */}
-        {tab === 'album' && (
+        {/* ================= VIEW 2: CHRISTMAS SLOT MACHINE ================= */}
+        {view === 'slot' && (
+          <section className="pt-1">
+            <ChristmasSlot
+              cards={cards}
+              jackpotsWon={jackpotsWon}
+              songsUnlockedCount={unlockedSongIds.length}
+              totalSongs={CHRISTMAS_SONGS.length}
+              onJackpot={handleSlotJackpot}
+              onOpenCard={(card) => {
+                festiveAudio.playTap();
+                setUnlockedIds((prev) => (prev.includes(card.id) ? prev : [...prev, card.id]));
+                setSelectedCardId(card.id);
+              }}
+            />
+          </section>
+        )}
+
+        {/* ================= VIEW 3: COMPACT PHOTO-FIRST ALBUM ================= */}
+        {view === 'album' && (
           <section>
-            {/* Slim 2-row Album Toolbar so photos start immediately near the top on iPhone */}
             <div className="flex items-center justify-between gap-2 mb-3">
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                 <FilterChip
                   active={albumFilter === 'all'}
-                  onClick={() => setAlbumFilter('all')}
+                  onClick={() => {
+                    festiveAudio.playTap();
+                    setAlbumFilter('all');
+                  }}
                   label={`Tutte (${cards.length})`}
                 />
                 <FilterChip
                   active={albumFilter === 'legendary'}
-                  onClick={() => setAlbumFilter('legendary')}
+                  onClick={() => {
+                    festiveAudio.playTap();
+                    setAlbumFilter('legendary');
+                  }}
                   label="✨ Leggendarie"
                 />
                 <FilterChip
                   active={albumFilter === 'favorites'}
-                  onClick={() => setAlbumFilter('favorites')}
+                  onClick={() => {
+                    festiveAudio.playTap();
+                    setAlbumFilter('favorites');
+                  }}
                   label={`❤️ ${favoriteIds.length}`}
                 />
               </div>
@@ -520,7 +777,6 @@ export function App() {
               )}
             </div>
 
-            {/* Album Grid */}
             {filteredAlbumCards.length === 0 ? (
               <div className="text-center py-14 px-4 rounded-2xl bg-white/[0.03] border border-white/10">
                 <p className="text-amber-100/75 text-sm">
@@ -539,7 +795,7 @@ export function App() {
                       <button
                         key={card.id}
                         type="button"
-                        onClick={() => setTab('packs')}
+                        onClick={() => navigateTo('packs')}
                         className="relative w-full aspect-[3/4] rounded-2xl border border-dashed border-amber-200/20 bg-white/[0.025] flex flex-col items-center justify-center p-3 text-center"
                       >
                         <span className="text-[11px] font-extrabold text-amber-200/45">
@@ -552,9 +808,7 @@ export function App() {
                             <Lock className="w-4 h-4" />
                           )}
                         </div>
-                        <span className="text-[10px] text-amber-100/45">
-                          {card.rarity === 'legendary' ? 'LIVE ✨' : cfg.label}
-                        </span>
+                        <span className="text-[10px] text-amber-100/45">{cfg.label}</span>
                       </button>
                     );
                   }
@@ -565,7 +819,10 @@ export function App() {
                       card={card}
                       size="sm"
                       isFavorite={favoriteSet.has(card.id)}
-                      onClick={() => setSelectedCardId(card.id)}
+                      onClick={() => {
+                        festiveAudio.playTap();
+                        setSelectedCardId(card.id);
+                      }}
                     />
                   );
                 })}
@@ -574,105 +831,43 @@ export function App() {
           </section>
         )}
 
-        {/* ================= TAB 3: LIVE ANIMATED & FAVORITES ================= */}
-        {tab === 'showcase' && (
-          <section className="space-y-8">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="font-display text-xl sm:text-2xl font-bold gold-text flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-amber-300" />
-                  Leggendarie LIVE
-                </h2>
-                <span className="text-xs font-bold text-amber-200/75">
-                  {legendaryCards.filter((c) => unlockedSet.has(c.id)).length}/{legendaryCards.length}
-                </span>
-              </div>
-
-              <div className="flex gap-4 overflow-x-auto pb-3 pt-1 no-scrollbar snap-x snap-mandatory">
-                {legendaryCards.map((card) => {
-                  const unlocked = unlockedSet.has(card.id);
-                  if (!unlocked) {
-                    return (
-                      <button
-                        key={card.id}
-                        type="button"
-                        onClick={() => setTab('packs')}
-                        className="snap-center shrink-0 w-[76vw] max-w-[300px] aspect-[3/4.08] rounded-[24px] border-2 border-dashed border-amber-300/35 bg-gradient-to-b from-amber-500/10 to-black/40 flex flex-col items-center justify-center p-6 text-center"
-                      >
-                        <Sparkles className="w-8 h-8 text-amber-300 mb-3" />
-                        <p className="font-display text-lg font-bold text-amber-200">
-                          LIVE #{String(card.cardNumber).padStart(3, '0')}
-                        </p>
-                        <p className="text-xs text-amber-100/60 mt-1.5">
-                          Apri altre bustine per sbloccarla!
-                        </p>
-                      </button>
-                    );
-                  }
-
-                  return (
-                    <div key={card.id} className="snap-center shrink-0">
-                      <HoloCard
-                        card={card}
-                        size="md"
-                        interactive={true}
-                        playLive={true}
-                        isFavorite={favoriteSet.has(card.id)}
-                        onToggleFavorite={(e) => {
-                          e.stopPropagation();
-                          toggleFavorite(card.id);
-                        }}
-                        onClick={() => setSelectedCardId(card.id)}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {favoriteCards.length > 0 && (
-              <div>
-                <h2 className="font-display text-lg sm:text-xl font-bold text-amber-100 flex items-center gap-2 mb-3">
-                  <Heart className="w-4 h-4 text-rose-500 fill-rose-500" />
-                  Preferite ({favoriteCards.length})
-                </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3.5">
-                  {favoriteCards.map((c) => (
-                    <HoloCard
-                      key={c.id}
-                      card={c}
-                      size="sm"
-                      isFavorite={true}
-                      onClick={() => setSelectedCardId(c.id)}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
+        {/* ================= VIEW 4: CHRISTMAS SONGS JUKEBOX ================= */}
+        {view === 'songs' && (
+          <section>
+            <SongsJukebox
+              unlockedSongIds={unlockedSongIds}
+              onGoPlay={() => navigateTo('home')}
+            />
           </section>
         )}
       </main>
 
-      {/* Slim Floating Bottom Navigation (hidden during focused card reveal!) */}
+      {/* Slim Floating Bottom Navigation (4 crisp tabs, hidden during pack card reveal) */}
       {!hideBottomNav && (
-        <nav className="sm:hidden fixed bottom-2.5 inset-x-4 z-40 rounded-full bg-[#1a070e]/92 backdrop-blur-xl border border-amber-200/25 shadow-[0_10px_30px_rgba(0,0,0,0.75)] p-1 grid grid-cols-3 gap-1">
+        <nav className="sm:hidden fixed bottom-2.5 inset-x-3 z-40 rounded-full bg-[#1a070e]/92 backdrop-blur-xl border border-amber-200/25 shadow-[0_10px_30px_rgba(0,0,0,0.75)] p-1 grid grid-cols-4 gap-1">
           <MobileTabBtn
-            active={tab === 'packs'}
-            onClick={() => setTab('packs')}
-            icon={<PackageOpen className="w-4 h-4" />}
-            label={packsRemaining > 0 ? `Bustine (${packsRemaining})` : 'Bustine'}
+            active={view === 'home' || view === 'packs'}
+            onClick={() => navigateTo('home')}
+            icon={<Gamepad2 className="w-4 h-4" />}
+            label="Giochi"
           />
           <MobileTabBtn
-            active={tab === 'album'}
-            onClick={() => setTab('album')}
-            icon={<BookOpen className="w-4 h-4" />}
-            label={`Album ${unlockedIds.length}/${cards.length}`}
-          />
-          <MobileTabBtn
-            active={tab === 'showcase'}
-            onClick={() => setTab('showcase')}
+            active={view === 'slot'}
+            onClick={() => navigateTo('slot')}
             icon={<Sparkles className="w-4 h-4" />}
-            label="Live ✨"
+            label="Slot 🎰"
+          />
+          <MobileTabBtn
+            active={view === 'album'}
+            onClick={() => navigateTo('album')}
+            icon={<BookOpen className="w-4 h-4" />}
+            label={`Album ${unlockedIds.length}`}
+          />
+          <MobileTabBtn
+            active={view === 'songs'}
+            onClick={() => navigateTo('songs')}
+            icon={<Music className="w-4 h-4" />}
+            label={`Brani ${unlockedSongIds.length}/${CHRISTMAS_SONGS.length}`}
           />
         </nav>
       )}
@@ -686,14 +881,30 @@ export function App() {
           onClose={() => setSelectedCardId(null)}
           onPrev={
             selectedUnlockedIdx > 0
-              ? () => setSelectedCardId(unlockedCardsOrdered[selectedUnlockedIdx - 1].id)
+              ? () => {
+                  festiveAudio.playTap();
+                  setSelectedCardId(unlockedCardsOrdered[selectedUnlockedIdx - 1].id);
+                }
               : undefined
           }
           onNext={
             selectedUnlockedIdx >= 0 && selectedUnlockedIdx < unlockedCardsOrdered.length - 1
-              ? () => setSelectedCardId(unlockedCardsOrdered[selectedUnlockedIdx + 1].id)
+              ? () => {
+                  festiveAudio.playTap();
+                  setSelectedCardId(unlockedCardsOrdered[selectedUnlockedIdx + 1].id);
+                }
               : undefined
           }
+        />
+      )}
+
+      {/* Christmas Song Gift / Slot Jackpot Reward Modal */}
+      {rewardPopup && (
+        <SongRewardModal
+          song={rewardPopup.song}
+          source={rewardPopup.source}
+          winningCard={rewardPopup.winningCard}
+          onClose={() => setRewardPopup(null)}
         />
       )}
     </div>
@@ -710,7 +921,7 @@ const NavPill: React.FC<{
   <button
     type="button"
     onClick={onClick}
-    className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
       active
         ? 'bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-400 text-[#26070f] shadow'
         : 'text-amber-100/80 hover:text-white'
