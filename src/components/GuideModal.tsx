@@ -83,7 +83,7 @@ export const GuideModal: React.FC<GuideModalProps> = ({ onClose }) => {
           <GuideStep
             icon={<BookOpen className="w-4 h-4 text-sky-300" />}
             title="4. Album & Download Foto Originali"
-            desc="Nella scheda Album rivedi tutte le foto (puoi cliccare “Sblocca tutte” per vederle subito) e scaricare sia lo scatto originale intero che il ritratto verticale."
+            desc="Completa tutte le 15 Bustine per riempire l’Album con tutte le 89 foto! Tocca qualsiasi foto sbloccata per vederla Live, votarla ❤️ o scaricare l’originale."
           />
 
           <GuideStep

@@ -38,7 +38,7 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
   const [leverPulled, setLeverPulled] = useState(false);
   const [spinCount, setSpinCount] = useState(0);
   const [statusMsg, setStatusMsg] = useState<string>(
-    'Tira la leva! Con 3 foto uguali crei Cartolina o Photobooth HD! 🎁'
+    '👇 Tira la leva rossa a destra o premi il bottone: 3 uguali = Premio HD! 🎁'
   );
   const [isJackpotFlash, setIsJackpotFlash] = useState(false);
   const [suspenseReel3, setSuspenseReel3] = useState(false);

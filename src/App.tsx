@@ -7,7 +7,6 @@ import {
   Volume2,
   VolumeX,
   Lock,
-  Unlock,
   RotateCcw,
   ChevronRight,
   LayoutGrid,
@@ -16,6 +15,7 @@ import {
   Gamepad2,
   ArrowLeft,
   HelpCircle,
+  X,
 } from 'lucide-react';
 import { FestiveCard, RawCardManifest, RARITY_CONFIG } from './types';
 import { buildBalancedPacks, enrichCards } from './utils/cardData';
@@ -83,6 +83,7 @@ export function App() {
   const [albumFilter, setAlbumFilter] = useState<AlbumFilter>('all');
   const [soundOn, setSoundOn] = useState(true);
   const [showGuide, setShowGuide] = useState(false);
+  const [showUnlockTeaser, setShowUnlockTeaser] = useState(false);
 
   // Active pack-opening reveal state
   const [isRipping, setIsRipping] = useState(false);
@@ -356,13 +357,9 @@ export function App() {
     showSurprise('slot', winningCard, [winningCard, ...others]);
   };
 
-  const handleUnlockAll = () => {
-    festiveAudio.playCardReveal('legendary');
-    fireHolidayConfetti(true);
-    setUnlockedIds(cards.map((c) => c.id));
-    setOpenedPackCount(packs.length);
-    setActivePackCards(null);
-    setShowPackSummary(false);
+  const handleUnlockAllClick = () => {
+    festiveAudio.playNearMiss();
+    setShowUnlockTeaser(true);
   };
 
   const handleResetProgress = () => {
@@ -511,7 +508,13 @@ export function App() {
               </div>
               <div className="mt-2.5">
                 <GuideBanner
-                  text="Gioca, vota con ❤️ la Classifica e crea Cartoline HD! 🎄"
+                  text={
+                    unlockedIds.length === 0
+                      ? '👇 Scegli un gioco qui sotto per iniziare a scoprire le foto!'
+                      : packsRemaining > 0
+                        ? `👉 Ti mancano ${packsRemaining} bustine per completare l’Album (${unlockedIds.length}/${cards.length})!`
+                        : '👑 Album completo! Vota con ❤️ la Classifica della Cena!'
+                  }
                   highlight={unlockedIds.length === 0}
                 />
               </div>
@@ -625,7 +628,7 @@ export function App() {
                 <GuideBanner
                   text={
                     packsRemaining > 0
-                      ? 'Apri la bustina e scorri tutte le 6 foto per la sorpresa! 🎁'
+                      ? '👇 Tocca la bustina (o strappa in alto) e scorri tutte le 6 foto! 🎁'
                       : 'Hai aperto tutte le bustine! 🎉'
                   }
                   highlight={openedPackCount === 0}
@@ -863,6 +866,18 @@ export function App() {
         {/* ================= VIEW 4: COMPACT PHOTO-FIRST ALBUM ================= */}
         {view === 'album' && (
           <section>
+            {/* Contextual Instruction Pill for Album */}
+            <div className="flex justify-center mb-2.5">
+              <GuideBanner
+                text={
+                  packsRemaining > 0
+                    ? `📦 Apri tutte le bustine (${packsRemaining} rimaste) per sbloccare l’intero Album · Tocca una foto per votarla ❤️`
+                    : '👑 Album completo! Tocca una foto per vederla Live, votarla ❤️ o scaricarla!'
+                }
+                highlight={unlockedIds.length === 0}
+              />
+            </div>
+
             <div className="flex items-center justify-between gap-2 mb-3">
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                 <FilterChip
@@ -894,10 +909,10 @@ export function App() {
               {unlockedIds.length < cards.length ? (
                 <button
                   type="button"
-                  onClick={handleUnlockAll}
-                  className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-300/15 hover:bg-amber-300/25 border border-amber-300/45 text-amber-200 text-[11px] font-extrabold active:scale-95"
+                  onClick={handleUnlockAllClick}
+                  className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-300/12 hover:bg-amber-300/20 border border-amber-300/40 text-amber-200/90 text-[11px] font-extrabold active:scale-95"
                 >
-                  <Unlock className="w-3.5 h-3.5" />
+                  <Lock className="w-3.5 h-3.5" />
                   Sblocca tutte
                 </button>
               ) : (
@@ -930,8 +945,8 @@ export function App() {
                       <button
                         key={card.id}
                         type="button"
-                        onClick={() => navigateTo('packs')}
-                        className="relative w-full aspect-[3/4] rounded-2xl border border-dashed border-amber-200/20 bg-white/[0.025] flex flex-col items-center justify-center p-3 text-center"
+                        onClick={handleUnlockAllClick}
+                        className="relative w-full aspect-[3/4] rounded-2xl border border-dashed border-amber-200/20 bg-white/[0.025] hover:bg-white/[0.05] flex flex-col items-center justify-center p-3 text-center transition-colors"
                       >
                         <span className="text-[11px] font-extrabold text-amber-200/45">
                           #{String(card.cardNumber).padStart(3, '0')}
@@ -1038,6 +1053,68 @@ export function App() {
 
       {/* Interactive How-To Guide Modal */}
       {showGuide && <GuideModal onClose={() => setShowGuide(false)} />}
+
+      {/* Playful Teaser Modal when tapping "Sblocca tutte" or locked cards */}
+      {showUnlockTeaser && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
+          onClick={() => setShowUnlockTeaser(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-sm rounded-[28px] p-6 text-center border-2 border-amber-300/60 bg-gradient-to-b from-[#4d0b1d] via-[#22060f] to-[#0f1814] shadow-[0_0_50px_rgba(245,196,81,0.32)] animate-card-pop"
+          >
+            <button
+              type="button"
+              onClick={() => setShowUnlockTeaser(false)}
+              aria-label="Chiudi"
+              className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-amber-100"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="w-14 h-14 mx-auto rounded-full bg-amber-300/15 border border-amber-300/45 flex items-center justify-center text-3xl">
+              🎅
+            </div>
+
+            <h2 className="mt-3 font-display text-xl sm:text-2xl font-bold gold-text">
+              Niente sbirciate sotto l’albero!
+            </h2>
+
+            <p className="mt-2 text-xs sm:text-sm text-amber-100/85 leading-relaxed">
+              Per sbloccare tutte le <strong>{cards.length} foto</strong> dell’Album devi completare il gioco delle{' '}
+              <strong className="text-amber-200">Bustine di Figurine Live</strong>!
+            </p>
+
+            <div className="mt-3 rounded-2xl px-3.5 py-2.5 bg-white/[0.06] border border-amber-200/20 text-xs text-amber-200 font-semibold">
+              📦 Ti restano <strong>{packsRemaining}</strong> {packsRemaining === 1 ? 'bustina' : 'bustine'} da aprire ({unlockedIds.length}/{cards.length} sbloccate) — zero doppioni!
+            </div>
+
+            <div className="mt-5 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowUnlockTeaser(false);
+                  festiveAudio.playSleighJingle(0.1);
+                  navigateTo('packs');
+                }}
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-400 text-[#26070f] font-extrabold text-sm shadow-lg active:scale-95 transition-all"
+              >
+                <PackageOpen className="w-4 h-4" />
+                Vai alle Bustine! 📦
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowUnlockTeaser(false)}
+                className="w-full py-2 rounded-full bg-white/10 hover:bg-white/15 text-amber-100/85 text-xs font-bold"
+              >
+                Torna all’Album
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
