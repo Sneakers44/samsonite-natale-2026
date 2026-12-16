@@ -97,7 +97,7 @@ export const FestiveLogo: React.FC<FestiveLogoProps> = ({
       {showSubtitle && (
         <div className="mt-1.5 flex items-center gap-2 text-[10px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-amber-200/85">
           <span className="h-[1px] w-5 bg-gradient-to-r from-transparent to-amber-300/70" />
-          <span>Natale 2026 · Figurine</span>
+          <span>Natale 2026</span>
           <span className="h-[1px] w-5 bg-gradient-to-l from-transparent to-amber-300/70" />
         </div>
       )}
