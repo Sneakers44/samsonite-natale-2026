@@ -534,21 +534,25 @@ export function App() {
         {/* ================= VIEW 0: FESTIVE GAME SELECTOR HUB ================= */}
         {view === 'home' && (
           <section className="max-w-2xl mx-auto flex flex-col items-center">
-            <div className="text-center mb-3.5 sm:mb-5">
-              <div className="pt-1.5">
+            <div className="text-center mb-3.5 sm:mb-4">
+              <div className="pt-1">
                 <FestiveLogo size="lg" showSubtitle={true} />
               </div>
-              <div className="mt-2.5">
-                <GuideBanner
-                  text={
-                    unlockedIds.length === 0
-                      ? '👇 Scegli un gioco qui sotto per iniziare a scoprire le foto!'
-                      : packsRemaining > 0
-                        ? `👉 Ti mancano ${packsRemaining} bustine per completare l’Album (${unlockedIds.length}/${cards.length})!`
-                        : '👑 Album completo! Vota con ❤️ la Classifica della Cena!'
-                  }
-                  highlight={unlockedIds.length === 0}
-                />
+
+              {/* Crystal-clear 3-step Welcome Box right on Home */}
+              <div className="mt-3 rounded-2xl px-3.5 py-3 bg-white/[0.055] border border-amber-300/30 text-left space-y-1.5 shadow-lg">
+                <p className="text-[11px] sm:text-xs text-amber-100/95 leading-snug">
+                  <span className="mr-1.5">📦</span>
+                  Per <strong>vedere tutte le {cards.length} foto</strong> della serata è necessario <strong>aprire tutte le {packs.length} bustine</strong> di figurine!
+                </p>
+                <p className="text-[11px] sm:text-xs text-amber-100/95 leading-snug">
+                  <span className="mr-1.5">❤️</span>
+                  <strong>Vota le tue foto preferite</strong> toccando il cuoricino su ogni figurina.
+                </p>
+                <p className="text-[11px] sm:text-xs text-amber-100/95 leading-snug">
+                  <span className="mr-1.5">🏆</span>
+                  Scopri il <strong>Podio nella Classifica</strong> delle foto più votate da tutti i colleghi!
+                </p>
               </div>
             </div>
 
@@ -577,7 +581,7 @@ export function App() {
                   Bustine di Figurine Live
                 </h2>
                 <p className="mt-1 text-xs text-amber-100/80 leading-relaxed">
-                  Scopri tutte le <strong>89 foto vive</strong> stile Harry Potter e completa ogni bustina per creare una <strong>Cartolina</strong> o un <strong>Photobooth HD</strong>!
+                  <strong>Apri tutte le {packs.length} bustine</strong> per sbloccare tutte le <strong>{cards.length} foto vive</strong> della serata, votarle con ❤️ e creare Cartoline o Photobooth HD!
                 </p>
 
                 <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 group-hover:translate-x-1 transition-transform">

@@ -64,8 +64,8 @@ export const GuideModal: React.FC<GuideModalProps> = ({ onClose }) => {
         <div className="space-y-2.5 text-left">
           <GuideStep
             icon={<PackageOpen className="w-4 h-4 text-amber-300" />}
-            title="1. Bustine di Figurine Live 📦"
-            desc="Apri le 15 bustine per scoprire tutte le 89 foto animate stile Harry Potter. Scorri tutte e 6 le foto di una bustina per creare la tua Cartolina di Auguri o Photobooth HD!"
+            title="1. Apri tutte le 15 Bustine per vedere tutte le foto 📦"
+            desc="Per sbloccare e vedere tutte le 89 foto della cena è necessario aprire tutte le 15 bustine di figurine (zero doppioni!). Scorri tutte e 6 le foto di ogni bustina per creare la tua Cartolina o Photobooth HD!"
           />
 
           <GuideStep
