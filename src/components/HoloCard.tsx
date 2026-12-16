@@ -8,6 +8,7 @@ interface HoloCardProps {
   interactive?: boolean;
   playLive?: boolean;
   isFavorite?: boolean;
+  likeCount?: number;
   onToggleFavorite?: (e: React.MouseEvent) => void;
   onClick?: () => void;
   isNew?: boolean;
@@ -19,6 +20,7 @@ export const HoloCard: React.FC<HoloCardProps> = ({
   interactive = true,
   playLive = true,
   isFavorite = false,
+  likeCount = 0,
   onToggleFavorite,
   onClick,
   isNew = false,
@@ -75,14 +77,21 @@ export const HoloCard: React.FC<HoloCardProps> = ({
             <span className="px-1.5 py-0.5 rounded-md bg-black/55 backdrop-blur-sm text-[10px] font-bold text-amber-100/90">
               {numberLabel}
             </span>
-            {isLegendary ? (
+            {likeCount > 0 ? (
+              <span
+                className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold shadow-sm ${
+                  isFavorite
+                    ? 'bg-rose-600 text-white'
+                    : 'bg-black/65 backdrop-blur-sm text-rose-200 border border-rose-300/35'
+                }`}
+              >
+                <Heart className="w-2.5 h-2.5 fill-current" />
+                {likeCount}
+              </span>
+            ) : isLegendary ? (
               <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-300 text-[#2b0810] text-[9px] font-extrabold shadow-sm">
                 <Sparkles className="w-2.5 h-2.5" />
                 TOP
-              </span>
-            ) : isFavorite ? (
-              <span className="w-5 h-5 rounded-full bg-rose-600/90 flex items-center justify-center shadow">
-                <Heart className="w-2.5 h-2.5 text-white fill-white" />
               </span>
             ) : (
               <span className="w-5 h-5 rounded-full bg-black/45 backdrop-blur-sm flex items-center justify-center text-amber-200/80">
@@ -197,14 +206,17 @@ export const HoloCard: React.FC<HoloCardProps> = ({
               <button
                 type="button"
                 onClick={onToggleFavorite}
-                aria-label={isFavorite ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'}
-                className={`shrink-0 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md border transition-all active:scale-90 ${
+                aria-label={isFavorite ? 'Togli il cuore' : 'Metti un cuore per la classifica'}
+                className={`shrink-0 h-9 px-2.5 rounded-full flex items-center justify-center gap-1 backdrop-blur-md border transition-all active:scale-90 ${
                   isFavorite
                     ? 'bg-rose-600/90 border-rose-300/70 text-white shadow-[0_0_16px_rgba(225,29,72,0.7)]'
-                    : 'bg-black/45 border-white/25 text-white/90 hover:bg-black/65'
+                    : 'bg-black/50 border-white/25 text-white/95 hover:bg-black/70'
                 }`}
               >
                 <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
+                {likeCount > 0 && (
+                  <span className="text-xs font-extrabold">{likeCount}</span>
+                )}
               </button>
             )}
           </div>

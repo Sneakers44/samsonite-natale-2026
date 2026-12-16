@@ -14,6 +14,7 @@ import { HoloCard } from './HoloCard';
 interface CardModalProps {
   card: FestiveCard;
   isFavorite: boolean;
+  likeCount?: number;
   onToggleFavorite: () => void;
   onClose: () => void;
   onPrev?: () => void;
@@ -23,6 +24,7 @@ interface CardModalProps {
 export const CardModal: React.FC<CardModalProps> = ({
   card,
   isFavorite,
+  likeCount = 0,
   onToggleFavorite,
   onClose,
   onPrev,
@@ -139,6 +141,7 @@ export const CardModal: React.FC<CardModalProps> = ({
             interactive={true}
             playLive={true}
             isFavorite={isFavorite}
+            likeCount={likeCount}
             onToggleFavorite={(e) => {
               e.stopPropagation();
               onToggleFavorite();
@@ -174,14 +177,15 @@ export const CardModal: React.FC<CardModalProps> = ({
         <button
           type="button"
           onClick={onToggleFavorite}
-          aria-label="Preferita"
-          className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all active:scale-90 shrink-0 ${
+          aria-label="Vota con cuore"
+          className={`h-10 px-3 rounded-full flex items-center justify-center gap-1.5 border transition-all active:scale-90 shrink-0 ${
             isFavorite
               ? 'bg-rose-600 border-rose-300/60 text-white'
               : 'bg-white/10 border-white/20 text-white'
           }`}
         >
           <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
+          {likeCount > 0 && <span className="text-xs font-extrabold">{likeCount}</span>}
         </button>
 
         <button

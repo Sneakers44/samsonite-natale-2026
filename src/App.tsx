@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   PackageOpen,
@@ -15,6 +15,7 @@ import {
   Download,
   Gamepad2,
   ArrowLeft,
+  HelpCircle,
 } from 'lucide-react';
 import { FestiveCard, RawCardManifest, RARITY_CONFIG } from './types';
 import { buildBalancedPacks, enrichCards } from './utils/cardData';
@@ -27,11 +28,15 @@ import { CardModal } from './components/CardModal';
 import { GuideBanner } from './components/GuideBanner';
 import { ChristmasSlot } from './components/ChristmasSlot';
 import { SurpriseModal } from './components/SurpriseModal';
+import { Leaderboard } from './components/Leaderboard';
+import { GuideModal } from './components/GuideModal';
 
-type View = 'home' | 'packs' | 'slot' | 'album';
+type View = 'home' | 'packs' | 'slot' | 'ranking' | 'album';
 type AlbumFilter = 'all' | 'legendary' | 'favorites';
 
 const STORAGE_KEY = 'samsonite_natale_2026_v3';
+const VOTER_ID_KEY = 'samsonite_natale_2026_voter_id';
+const GUIDE_SEEN_KEY = 'samsonite_natale_2026_guide_seen';
 
 interface SavedState {
   packs: string[][];
@@ -42,9 +47,25 @@ interface SavedState {
   rewardsCount: number;
 }
 
+function getOrCreateVoterId(): string {
+  try {
+    const existing = localStorage.getItem(VOTER_ID_KEY);
+    if (existing && /^[a-zA-Z0-9_-]{8,64}$/.test(existing)) return existing;
+    const fresh =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID().replace(/-/g, '')
+        : `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(VOTER_ID_KEY, fresh);
+    return fresh;
+  } catch {
+    return `v_${Date.now().toString(36)}`;
+  }
+}
+
 export function App() {
   const [cards, setCards] = useState<FestiveCard[]>([]);
   const [loading, setLoading] = useState(true);
+  const [voterId] = useState<string>(() => getOrCreateVoterId());
 
   const [packs, setPacks] = useState<string[][]>([]);
   const [openedPackCount, setOpenedPackCount] = useState(0);
@@ -53,9 +74,15 @@ export function App() {
   const [jackpotsWon, setJackpotsWon] = useState(0);
   const [rewardsCount, setRewardsCount] = useState(0);
 
+  // Shared real-time company likes from Netlify Blobs (/api/likes)
+  const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
+  const [totalVotes, setTotalVotes] = useState(0);
+  const [isSyncingLikes, setIsSyncingLikes] = useState(false);
+
   const [view, setView] = useState<View>('home');
   const [albumFilter, setAlbumFilter] = useState<AlbumFilter>('all');
   const [soundOn, setSoundOn] = useState(true);
+  const [showGuide, setShowGuide] = useState(false);
 
   // Active pack-opening reveal state
   const [isRipping, setIsRipping] = useState(false);
@@ -72,6 +99,34 @@ export function App() {
     stripCards: FestiveCard[];
     rewardNumber: number;
   } | null>(null);
+
+  const fetchSharedLikes = useCallback(async () => {
+    setIsSyncingLikes(true);
+    try {
+      const res = await fetch(`/api/likes?voterId=${encodeURIComponent(voterId)}`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) return;
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) return;
+      const data = (await res.json()) as {
+        counts?: Record<string, number>;
+        myLikes?: string[];
+        totalVotes?: number;
+      };
+      if (data.counts) {
+        setLikeCounts(data.counts);
+        setTotalVotes(data.totalVotes ?? Object.values(data.counts).reduce((a, b) => a + b, 0));
+      }
+      if (Array.isArray(data.myLikes) && data.myLikes.length > 0) {
+        setFavoriteIds((prev) => Array.from(new Set([...prev, ...data.myLikes!])));
+      }
+    } catch {
+      // Offline or local vite dev without Netlify Functions -> graceful local mode
+    } finally {
+      setIsSyncingLikes(false);
+    }
+  }, [voterId]);
 
   useEffect(() => {
     fetch('./cards_manifest.json')
@@ -93,7 +148,15 @@ export function App() {
               setPacks(saved.packs);
               setOpenedPackCount(saved.openedPackCount || 0);
               setUnlockedIds((saved.unlockedIds || []).filter((id) => validIds.has(id)));
-              setFavoriteIds((saved.favoriteIds || []).filter((id) => validIds.has(id)));
+              const restoredFavs = (saved.favoriteIds || []).filter((id) => validIds.has(id));
+              setFavoriteIds(restoredFavs);
+              // Seed local fallback counts before network response arrives
+              if (restoredFavs.length > 0) {
+                const initCounts: Record<string, number> = {};
+                restoredFavs.forEach((id) => (initCounts[id] = 1));
+                setLikeCounts((prev) => (Object.keys(prev).length === 0 ? initCounts : prev));
+                setTotalVotes((prev) => (prev === 0 ? restoredFavs.length : prev));
+              }
               setJackpotsWon(saved.jackpotsWon || 0);
               setRewardsCount(saved.rewardsCount || 0);
               setLoading(false);
@@ -111,7 +174,26 @@ export function App() {
         console.error('Failed to load manifest:', err);
         setLoading(false);
       });
-  }, []);
+
+    fetchSharedLikes();
+
+    // Auto-show welcome guide once on first visit
+    try {
+      if (!localStorage.getItem(GUIDE_SEEN_KEY)) {
+        setShowGuide(true);
+        localStorage.setItem(GUIDE_SEEN_KEY, '1');
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [fetchSharedLikes]);
+
+  // Refresh shared leaderboard when opening Classifica tab
+  useEffect(() => {
+    if (view === 'ranking') {
+      fetchSharedLikes();
+    }
+  }, [view, fetchSharedLikes]);
 
   useEffect(() => {
     if (cards.length === 0 || packs.length === 0) return;
@@ -158,9 +240,37 @@ export function App() {
   const toggleFavorite = (id: string) => {
     const adding = !favoriteIds.includes(id);
     festiveAudio.playFavorite(adding);
+
+    // Optimistic instant UI update
     setFavoriteIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+      adding ? Array.from(new Set([...prev, id])) : prev.filter((x) => x !== id)
     );
+    setLikeCounts((prev) => {
+      const nextCount = Math.max(0, (prev[id] || 0) + (adding ? 1 : -1));
+      return { ...prev, [id]: nextCount };
+    });
+    setTotalVotes((prev) => Math.max(0, prev + (adding ? 1 : -1)));
+
+    // Sync atomically to shared Netlify Blobs API
+    fetch('/api/likes', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ cardId: id, voterId, liked: adding }),
+    })
+      .then((res) => {
+        const ct = res.headers.get('content-type') || '';
+        if (!res.ok || !ct.includes('application/json')) return null;
+        return res.json();
+      })
+      .then((data: { counts?: Record<string, number>; totalVotes?: number } | null) => {
+        if (data?.counts) {
+          setLikeCounts(data.counts);
+          setTotalVotes(data.totalVotes ?? Object.values(data.counts).reduce((a, b) => a + b, 0));
+        }
+      })
+      .catch(() => {
+        // Keep optimistic local count if offline
+      });
   };
 
   const fireHolidayConfetti = (isBig: boolean) => {
@@ -221,7 +331,6 @@ export function App() {
       if (!packRewardClaimed) {
         setPackRewardClaimed(true);
         const starCard = activePackCards[activePackCards.length - 1];
-        // Pick the top 3 rarest cards from this pack for the Photobooth strip!
         const top3 = [...activePackCards].slice(-3).reverse();
         if (starCard) showSurprise('pack', starCard, top3);
       }
@@ -240,7 +349,6 @@ export function App() {
   const handleSlotJackpot = (winningCard: FestiveCard) => {
     setJackpotsWon((j) => j + 1);
     setUnlockedIds((prev) => (prev.includes(winningCard.id) ? prev : [...prev, winningCard.id]));
-    // Build a festive 3-photo strip: winning photo + 2 distinct crisp photos from the dinner
     const others = cards
       .filter((c) => c.sourceFilename !== winningCard.sourceFilename)
       .sort(() => Math.random() - 0.5)
@@ -346,6 +454,13 @@ export function App() {
               label="Slot Natale"
             />
             <NavPill
+              active={view === 'ranking'}
+              onClick={() => navigateTo('ranking')}
+              icon={<Trophy className="w-4 h-4" />}
+              label="Classifica"
+              badge={totalVotes > 0 ? `${totalVotes}❤️` : undefined}
+            />
+            <NavPill
               active={view === 'album'}
               onClick={() => navigateTo('album')}
               icon={<BookOpen className="w-4 h-4" />}
@@ -353,20 +468,35 @@ export function App() {
             />
           </nav>
 
-          {/* Right: SFX Toggle */}
-          <button
-            type="button"
-            onClick={() => {
-              const next = !soundOn;
-              setSoundOn(next);
-              festiveAudio.enabled = next;
-              if (next) festiveAudio.playSleighJingle(0.11);
-            }}
-            aria-label={soundOn ? 'Disattiva effetti sonori' : 'Attiva effetti sonori'}
-            className="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/15 flex items-center justify-center text-amber-200 transition-colors"
-          >
-            {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 opacity-60" />}
-          </button>
+          {/* Right: Guide (?) + SFX Toggle */}
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                festiveAudio.playTap();
+                setShowGuide(true);
+              }}
+              aria-label="Guida: come funziona l'app"
+              className="inline-flex items-center gap-1 px-2.5 h-8 rounded-full bg-white/[0.07] hover:bg-white/15 border border-amber-200/25 text-[11px] font-bold text-amber-200 transition-colors"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span>Guida</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const next = !soundOn;
+                setSoundOn(next);
+                festiveAudio.enabled = next;
+                if (next) festiveAudio.playSleighJingle(0.11);
+              }}
+              aria-label={soundOn ? 'Disattiva effetti sonori' : 'Attiva effetti sonori'}
+              className="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/15 flex items-center justify-center text-amber-200 transition-colors"
+            >
+              {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 opacity-60" />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -381,7 +511,7 @@ export function App() {
               </div>
               <div className="mt-2.5">
                 <GuideBanner
-                  text="Scegli un gioco e crea le tue Cartoline o Photobooth HD! 🎄"
+                  text="Gioca, vota con ❤️ la Classifica e crea Cartoline HD! 🎄"
                   highlight={unlockedIds.length === 0}
                 />
               </div>
@@ -412,7 +542,7 @@ export function App() {
                   Bustine di Figurine Live
                 </h2>
                 <p className="mt-1 text-xs text-amber-100/80 leading-relaxed">
-                  Scopri tutte le <strong>89 figurine vive</strong> stile Harry Potter e completa ogni pacchetto per creare una <strong>Cartolina</strong> o un <strong>Photobooth di Natale</strong>!
+                  Scopri tutte le <strong>89 foto vive</strong> stile Harry Potter e completa ogni bustina per creare una <strong>Cartolina</strong> o un <strong>Photobooth HD</strong>!
                 </p>
 
                 <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 group-hover:translate-x-1 transition-transform">
@@ -454,18 +584,36 @@ export function App() {
               </button>
             </div>
 
-            {/* Compact Quick-Access Bar for Album */}
-            <button
-              type="button"
-              onClick={() => navigateTo('album')}
-              className="mt-3 w-full rounded-2xl px-4 py-3 bg-white/[0.05] hover:bg-white/[0.09] border border-white/15 flex items-center justify-between text-left"
-            >
-              <div>
-                <p className="text-xs font-extrabold text-amber-100">📖 Sfoglia l’Album Completo & Scarica le Foto</p>
-                <p className="text-[10px] text-amber-200/65">{unlockedIds.length} di {cards.length} figurine sbloccate</p>
-              </div>
-              <ChevronRight className="w-4 h-4 text-amber-200/70" />
-            </button>
+            {/* Compact Quick-Access Strip for Classifica & Album */}
+            <div className="mt-3 grid grid-cols-2 gap-2.5 w-full">
+              <button
+                type="button"
+                onClick={() => navigateTo('ranking')}
+                className="rounded-2xl px-3.5 py-3 bg-white/[0.05] hover:bg-white/[0.09] border border-amber-300/25 flex items-center justify-between text-left"
+              >
+                <div>
+                  <p className="text-xs font-extrabold text-amber-100">🏆 Classifica Live</p>
+                  <p className="text-[10px] text-amber-200/70">
+                    {totalVotes > 0 ? `${totalVotes} ❤️ voti aziendali` : 'Vota il podio ❤️'}
+                  </p>
+                </div>
+                <ChevronRight className="w-4 h-4 text-amber-200/60" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateTo('album')}
+                className="rounded-2xl px-3.5 py-3 bg-white/[0.05] hover:bg-white/[0.09] border border-white/15 flex items-center justify-between text-left"
+              >
+                <div>
+                  <p className="text-xs font-extrabold text-amber-100">📖 Album Foto</p>
+                  <p className="text-[10px] text-amber-200/70">
+                    {unlockedIds.length}/{cards.length} sbloccate
+                  </p>
+                </div>
+                <ChevronRight className="w-4 h-4 text-amber-200/60" />
+              </button>
+            </div>
           </section>
         )}
 
@@ -529,6 +677,7 @@ export function App() {
                         card={c}
                         size="sm"
                         isFavorite={favoriteSet.has(c.id)}
+                        likeCount={likeCounts[c.id] || 0}
                         onClick={() => {
                           festiveAudio.playTap();
                           setSelectedCardId(c.id);
@@ -543,8 +692,8 @@ export function App() {
                     <GuideBanner
                       text={
                         revealIndex + 1 < activePackCards.length
-                          ? 'Scorri tutte le foto per la sorpresa natalizia! 🎁'
-                          : 'Ultima foto! Tocca per aprire la sorpresa di Natale ✨'
+                          ? 'Scorri tutte le foto per Cartolina o Photobooth HD! 🎁'
+                          : 'Ultima foto! Tocca per creare la tua sorpresa HD ✨'
                       }
                       highlight={revealIndex + 1 === activePackCards.length}
                       progress={{ current: revealIndex + 1, total: activePackCards.length }}
@@ -595,6 +744,7 @@ export function App() {
                         playLive={true}
                         isNew={true}
                         isFavorite={favoriteSet.has(activePackCards[revealIndex].id)}
+                        likeCount={likeCounts[activePackCards[revealIndex].id] || 0}
                         onToggleFavorite={(e) => {
                           e.stopPropagation();
                           toggleFavorite(activePackCards[revealIndex].id);
@@ -654,10 +804,10 @@ export function App() {
                 <div className="mt-5 flex items-center justify-center gap-2.5">
                   <button
                     type="button"
-                    onClick={() => navigateTo('album')}
+                    onClick={() => navigateTo('ranking')}
                     className="px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-400 text-[#26070f] font-extrabold text-xs shadow-lg"
                   >
-                    Vai all’Album
+                    Vedi la Classifica 🏆
                   </button>
                   <button
                     type="button"
@@ -689,7 +839,28 @@ export function App() {
           </section>
         )}
 
-        {/* ================= VIEW 3: COMPACT PHOTO-FIRST ALBUM ================= */}
+        {/* ================= VIEW 3: LIVE LEADERBOARD / PODIUM ================= */}
+        {view === 'ranking' && (
+          <section>
+            <Leaderboard
+              cards={cards}
+              likeCounts={likeCounts}
+              favoriteSet={favoriteSet}
+              totalVotes={totalVotes}
+              isSyncing={isSyncingLikes}
+              onRefresh={fetchSharedLikes}
+              onToggleFavorite={toggleFavorite}
+              onOpenCard={(card) => {
+                festiveAudio.playTap();
+                setUnlockedIds((prev) => (prev.includes(card.id) ? prev : [...prev, card.id]));
+                setSelectedCardId(card.id);
+              }}
+              onGoPlay={() => navigateTo('album')}
+            />
+          </section>
+        )}
+
+        {/* ================= VIEW 4: COMPACT PHOTO-FIRST ALBUM ================= */}
         {view === 'album' && (
           <section>
             <div className="flex items-center justify-between gap-2 mb-3">
@@ -745,7 +916,7 @@ export function App() {
               <div className="text-center py-14 px-4 rounded-2xl bg-white/[0.03] border border-white/10">
                 <p className="text-amber-100/75 text-sm">
                   {albumFilter === 'favorites'
-                    ? 'Tocca ❤️ su una figurina per salvarla nei preferiti.'
+                    ? 'Tocca ❤️ su una figurina per votarla e salvarla qui!'
                     : 'Nessuna figurina qui — apri una bustina!'}
                 </p>
               </div>
@@ -783,6 +954,7 @@ export function App() {
                       card={card}
                       size="sm"
                       isFavorite={favoriteSet.has(card.id)}
+                      likeCount={likeCounts[card.id] || 0}
                       onClick={() => {
                         festiveAudio.playTap();
                         setSelectedCardId(card.id);
@@ -796,9 +968,9 @@ export function App() {
         )}
       </main>
 
-      {/* Clean 3-Tab Floating Bottom Navigation */}
+      {/* Clean 4-Tab Floating Bottom Navigation */}
       {!hideBottomNav && (
-        <nav className="sm:hidden fixed bottom-2.5 inset-x-4 z-40 rounded-full bg-[#1a070e]/92 backdrop-blur-xl border border-amber-200/25 shadow-[0_10px_30px_rgba(0,0,0,0.75)] p-1 grid grid-cols-3 gap-1">
+        <nav className="sm:hidden fixed bottom-2.5 inset-x-3 z-40 rounded-full bg-[#1a070e]/92 backdrop-blur-xl border border-amber-200/25 shadow-[0_10px_30px_rgba(0,0,0,0.75)] p-1 grid grid-cols-4 gap-1">
           <MobileTabBtn
             active={view === 'home' || view === 'packs'}
             onClick={() => navigateTo('home')}
@@ -812,10 +984,16 @@ export function App() {
             label="Slot 🎰"
           />
           <MobileTabBtn
+            active={view === 'ranking'}
+            onClick={() => navigateTo('ranking')}
+            icon={<Trophy className="w-4 h-4" />}
+            label="Classifica"
+          />
+          <MobileTabBtn
             active={view === 'album'}
             onClick={() => navigateTo('album')}
             icon={<BookOpen className="w-4 h-4" />}
-            label={`Album ${unlockedIds.length}/${cards.length}`}
+            label={`Album ${unlockedIds.length}`}
           />
         </nav>
       )}
@@ -825,6 +1003,7 @@ export function App() {
         <CardModal
           card={selectedCard}
           isFavorite={favoriteSet.has(selectedCard.id)}
+          likeCount={likeCounts[selectedCard.id] || 0}
           onToggleFavorite={() => toggleFavorite(selectedCard.id)}
           onClose={() => setSelectedCardId(null)}
           onPrev={
@@ -856,6 +1035,9 @@ export function App() {
           onClose={() => setSurprisePopup(null)}
         />
       )}
+
+      {/* Interactive How-To Guide Modal */}
+      {showGuide && <GuideModal onClose={() => setShowGuide(false)} />}
     </div>
   );
 }
