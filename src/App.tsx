@@ -403,12 +403,12 @@ export function App() {
   }
 
   return (
-    <div className={`min-h-screen festive-bg relative flex flex-col ${hideBottomNav ? 'pb-5' : 'pb-20 sm:pb-10'}`}>
+    <div className="min-h-screen festive-bg relative flex flex-col pb-16 sm:pb-12">
       <Snowfall />
 
-      {/* Slim Sticky Header */}
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-[#16060b]/82 border-b border-amber-200/10">
-        <div className="max-w-5xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      {/* Slim Sticky Header + Mobile Top Nav (keeps bottom-right completely clear!) */}
+      <header className="sticky top-0 z-30 backdrop-blur-md bg-[#16060b]/85 border-b border-amber-200/10">
+        <div className="max-w-5xl mx-auto px-3.5 py-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {(view === 'packs' || view === 'slot') && !hideBottomNav && (
               <button
@@ -495,6 +495,38 @@ export function App() {
             </button>
           </div>
         </div>
+
+        {/* Sleek Mobile Top Tab Strip (hidden during focused pack card reveal) */}
+        {!hideBottomNav && (
+          <nav className="sm:hidden max-w-5xl mx-auto px-3 pb-2">
+            <div className="rounded-full bg-white/[0.06] border border-amber-200/20 p-1 grid grid-cols-4 gap-1">
+              <MobileTabBtn
+                active={view === 'home' || view === 'packs'}
+                onClick={() => navigateTo('home')}
+                icon={<Gamepad2 className="w-3.5 h-3.5" />}
+                label="Giochi"
+              />
+              <MobileTabBtn
+                active={view === 'slot'}
+                onClick={() => navigateTo('slot')}
+                icon={<Sparkles className="w-3.5 h-3.5" />}
+                label="Slot"
+              />
+              <MobileTabBtn
+                active={view === 'ranking'}
+                onClick={() => navigateTo('ranking')}
+                icon={<Trophy className="w-3.5 h-3.5" />}
+                label="Podio"
+              />
+              <MobileTabBtn
+                active={view === 'album'}
+                onClick={() => navigateTo('album')}
+                icon={<BookOpen className="w-3.5 h-3.5" />}
+                label={`Album ${unlockedIds.length}`}
+              />
+            </div>
+          </nav>
+        )}
       </header>
 
       {/* Main Content Stage */}
@@ -983,36 +1015,6 @@ export function App() {
         )}
       </main>
 
-      {/* Clean 4-Tab Floating Bottom Navigation */}
-      {!hideBottomNav && (
-        <nav className="sm:hidden fixed bottom-2.5 inset-x-3 z-40 rounded-full bg-[#1a070e]/92 backdrop-blur-xl border border-amber-200/25 shadow-[0_10px_30px_rgba(0,0,0,0.75)] p-1 grid grid-cols-4 gap-1">
-          <MobileTabBtn
-            active={view === 'home' || view === 'packs'}
-            onClick={() => navigateTo('home')}
-            icon={<Gamepad2 className="w-4 h-4" />}
-            label="Giochi"
-          />
-          <MobileTabBtn
-            active={view === 'slot'}
-            onClick={() => navigateTo('slot')}
-            icon={<Sparkles className="w-4 h-4" />}
-            label="Slot 🎰"
-          />
-          <MobileTabBtn
-            active={view === 'ranking'}
-            onClick={() => navigateTo('ranking')}
-            icon={<Trophy className="w-4 h-4" />}
-            label="Classifica"
-          />
-          <MobileTabBtn
-            active={view === 'album'}
-            onClick={() => navigateTo('album')}
-            icon={<BookOpen className="w-4 h-4" />}
-            label={`Album ${unlockedIds.length}`}
-          />
-        </nav>
-      )}
-
       {/* Fullscreen Card Lightbox Modal */}
       {selectedCard && (
         <CardModal
@@ -1158,14 +1160,14 @@ const MobileTabBtn: React.FC<{
   <button
     type="button"
     onClick={onClick}
-    className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-full text-[10px] font-bold transition-all ${
+    className={`flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-full text-[10px] font-extrabold transition-all ${
       active
         ? 'bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-400 text-[#26070f] shadow'
-        : 'text-amber-100/75'
+        : 'text-amber-100/80'
     }`}
   >
     {icon}
-    <span className="mt-0.5 truncate max-w-full">{label}</span>
+    <span className="truncate max-w-full">{label}</span>
   </button>
 );
 
