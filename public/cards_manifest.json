@@ -1,0 +1,1792 @@
+[
+  {
+    "id" : "IMG_4113",
+    "cardImage" : "cards\/IMG_4113.jpg",
+    "sourceFilename" : "IMG_4113.HEIC",
+    "qualityScore" : 0.5615234375,
+    "cropRectNorm" : [
+      0.07641162201762196,
+      0.009693789482116657,
+      0.5570472434163094,
+      0.9903062105178834
+    ],
+    "sharpness" : 203.18288998181566,
+    "cardNumber" : 1,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "21:01",
+    "fullImage" : "originals\/IMG_4113.jpg",
+    "timestamp" : "2026:12:15 21:01:22",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4114",
+    "cardImage" : "cards\/IMG_4114.jpg",
+    "sourceFilename" : "IMG_4114.HEIC",
+    "qualityScore" : 0.451904296875,
+    "cropRectNorm" : [
+      0.1994441641494632,
+      0.1631988051533699,
+      0.38659990467131133,
+      0.6872887194156646
+    ],
+    "sharpness" : 355.9063450491146,
+    "cardNumber" : 2,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:01",
+    "fullImage" : "originals\/IMG_4114.jpg",
+    "timestamp" : "2026:12:15 21:01:29",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4116",
+    "cardImage" : "cards\/IMG_4116.jpg",
+    "sourceFilename" : "IMG_4116.HEIC",
+    "qualityScore" : 0.558837890625,
+    "cropRectNorm" : [
+      0.3313471357524395,
+      0.22405568442344664,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 267.14394422558314,
+    "cardNumber" : 3,
+    "faceCount" : 2,
+    "rarity" : "rare",
+    "timeFormatted" : "21:01",
+    "fullImage" : "originals\/IMG_4116.jpg",
+    "timestamp" : "2026:12:15 21:01:41",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4117",
+    "cardImage" : "cards\/IMG_4117.jpg",
+    "sourceFilename" : "IMG_4117.HEIC",
+    "qualityScore" : 0.461669921875,
+    "cropRectNorm" : [
+      0.3182587343454361,
+      0.26302121162414555,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 389.744158904493,
+    "cardNumber" : 4,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:01",
+    "fullImage" : "originals\/IMG_4117.jpg",
+    "timestamp" : "2026:12:15 21:01:51",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4118",
+    "cardImage" : "cards\/IMG_4118.jpg",
+    "sourceFilename" : "IMG_4118.HEIC",
+    "qualityScore" : 0.593505859375,
+    "cropRectNorm" : [
+      0.19179501309990885,
+      0.14452563285827633,
+      0.45460812896490094,
+      0.8081922292709349
+    ],
+    "sharpness" : 834.7116939670777,
+    "cardNumber" : 5,
+    "faceCount" : 2,
+    "rarity" : "epic",
+    "timeFormatted" : "21:01",
+    "fullImage" : "originals\/IMG_4118.jpg",
+    "timestamp" : "2026:12:15 21:01:58",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4119",
+    "cardImage" : "cards\/IMG_4119.jpg",
+    "sourceFilename" : "IMG_4119.HEIC",
+    "qualityScore" : 0.37353515625,
+    "cropRectNorm" : [
+      0.21764068193733693,
+      0.08248057305812839,
+      0.46182856187224386,
+      0.8210285544395447
+    ],
+    "sharpness" : 139.66422952369996,
+    "cardNumber" : 6,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:02",
+    "fullImage" : "originals\/IMG_4119.jpg",
+    "timestamp" : "2026:12:15 21:02:05",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4120",
+    "cardImage" : "cards\/IMG_4120.jpg",
+    "sourceFilename" : "IMG_4120.HEIC",
+    "qualityScore" : 0.468994140625,
+    "cropRectNorm" : [
+      0.23647730976343156,
+      0.3062706657409668,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 637.1334668104258,
+    "cardNumber" : 7,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "21:02",
+    "fullImage" : "originals\/IMG_4120.jpg",
+    "timestamp" : "2026:12:15 21:02:10",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4121",
+    "cardImage" : "cards\/IMG_4121.jpg",
+    "sourceFilename" : "IMG_4121.HEIC",
+    "qualityScore" : 0.589599609375,
+    "cropRectNorm" : [
+      0.23254930041730404,
+      0.10046717252996228,
+      0.45852619782090187,
+      0.8151576850149367
+    ],
+    "sharpness" : 198.246922858937,
+    "cardNumber" : 8,
+    "faceCount" : 2,
+    "rarity" : "rare",
+    "timeFormatted" : "21:02",
+    "fullImage" : "originals\/IMG_4121.jpg",
+    "timestamp" : "2026:12:15 21:02:21",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4122",
+    "cardImage" : "cards\/IMG_4122.jpg",
+    "sourceFilename" : "IMG_4122.HEIC",
+    "qualityScore" : 0.5914713541666666,
+    "cropRectNorm" : [
+      0.21066661924123764,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 145.05343270454458,
+    "cardNumber" : 9,
+    "faceCount" : 3,
+    "rarity" : "rare",
+    "timeFormatted" : "21:02",
+    "fullImage" : "originals\/IMG_4122.jpg",
+    "timestamp" : "2026:12:15 21:02:25",
+    "category" : "gruppo"
+  },
+  {
+    "id" : "IMG_4123",
+    "cardImage" : "cards\/IMG_4123.jpg",
+    "sourceFilename" : "IMG_4123.HEIC",
+    "qualityScore" : 0.646728515625,
+    "cropRectNorm" : [
+      0.1461494415998459,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 1255.0255530487698,
+    "cardNumber" : 10,
+    "faceCount" : 2,
+    "rarity" : "legendary",
+    "timeFormatted" : "21:02",
+    "liveVideo" : "live\/IMG_4123.mp4",
+    "fullImage" : "originals\/IMG_4123.jpg",
+    "timestamp" : "2026:12:15 21:02:38",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4124",
+    "cardImage" : "cards\/IMG_4124.jpg",
+    "sourceFilename" : "IMG_4124.HEIC",
+    "qualityScore" : 0.6650390625,
+    "cropRectNorm" : [
+      0.3004143926501274,
+      0.17380379199981685,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 248.23450756832514,
+    "cardNumber" : 11,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "21:02",
+    "fullImage" : "originals\/IMG_4124.jpg",
+    "timestamp" : "2026:12:15 21:02:44",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4125_1",
+    "cardImage" : "cards\/IMG_4125_1.jpg",
+    "sourceFilename" : "IMG_4125.HEIC",
+    "qualityScore" : 0.68798828125,
+    "cropRectNorm" : [
+      0.04693051427602768,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 478.40360762366447,
+    "cardNumber" : 12,
+    "faceCount" : 2,
+    "rarity" : "epic",
+    "timeFormatted" : "21:02",
+    "fullImage" : "originals\/IMG_4125.jpg",
+    "timestamp" : "2026:12:15 21:02:54",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4125_2",
+    "cardImage" : "cards\/IMG_4125_2.jpg",
+    "sourceFilename" : "IMG_4125.HEIC",
+    "qualityScore" : 0.5146484375,
+    "cropRectNorm" : [
+      0.6082654091715812,
+      0.25117366693019866,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 478.40360762366447,
+    "cardNumber" : 13,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "21:02",
+    "fullImage" : "originals\/IMG_4125.jpg",
+    "timestamp" : "2026:12:15 21:02:54",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4126",
+    "cardImage" : "cards\/IMG_4126.jpg",
+    "sourceFilename" : "IMG_4126.HEIC",
+    "qualityScore" : 0.604736328125,
+    "cropRectNorm" : [
+      0.3548922035098076,
+      0.2448680468559265,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 941.3002979083793,
+    "cardNumber" : 14,
+    "faceCount" : 2,
+    "rarity" : "legendary",
+    "timeFormatted" : "21:02",
+    "liveVideo" : "live\/IMG_4126.mp4",
+    "fullImage" : "originals\/IMG_4126.jpg",
+    "timestamp" : "2026:12:15 21:02:59",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4127",
+    "cardImage" : "cards\/IMG_4127.jpg",
+    "sourceFilename" : "IMG_4127.HEIC",
+    "qualityScore" : 0.59130859375,
+    "cropRectNorm" : [
+      0.3318718428909779,
+      0.24714288792610167,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 254.42840181128676,
+    "cardNumber" : 15,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "21:03",
+    "fullImage" : "originals\/IMG_4127.jpg",
+    "timestamp" : "2026:12:15 21:03:04",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4128",
+    "cardImage" : "cards\/IMG_4128.jpg",
+    "sourceFilename" : "IMG_4128.HEIC",
+    "qualityScore" : 0.685302734375,
+    "cropRectNorm" : [
+      0.2500909073278308,
+      0.17879204948743185,
+      0.4619294721633196,
+      0.8212079505125681
+    ],
+    "sharpness" : 440.7798418749982,
+    "cardNumber" : 16,
+    "faceCount" : 2,
+    "rarity" : "epic",
+    "timeFormatted" : "21:03",
+    "fullImage" : "originals\/IMG_4128.jpg",
+    "timestamp" : "2026:12:15 21:03:11",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4129",
+    "cardImage" : "cards\/IMG_4129.jpg",
+    "sourceFilename" : "IMG_4129.HEIC",
+    "qualityScore" : 0.5478515625,
+    "cropRectNorm" : [
+      0.20977841429412367,
+      0.15829451739788056,
+      0.427348268777132,
+      0.7597302556037901
+    ],
+    "sharpness" : 141.52529510182447,
+    "cardNumber" : 17,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:03",
+    "fullImage" : "originals\/IMG_4129.jpg",
+    "timestamp" : "2026:12:15 21:03:17",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4130",
+    "cardImage" : "cards\/IMG_4130.jpg",
+    "sourceFilename" : "IMG_4130.HEIC",
+    "qualityScore" : 0.6201171875,
+    "cropRectNorm" : [
+      0.20861842036247255,
+      0.14116544485092167,
+      0.39246650934219357,
+      0.6977182388305663
+    ],
+    "sharpness" : 198.87456934961125,
+    "cardNumber" : 18,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "21:03",
+    "fullImage" : "originals\/IMG_4130.jpg",
+    "timestamp" : "2026:12:15 21:03:25",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4131",
+    "cardImage" : "cards\/IMG_4131.jpg",
+    "sourceFilename" : "IMG_4131.HEIC",
+    "qualityScore" : 0.54052734375,
+    "cropRectNorm" : [
+      0.05303525358438493,
+      0.201310045337677,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 1008.4936029695737,
+    "cardNumber" : 19,
+    "faceCount" : 1,
+    "rarity" : "epic",
+    "timeFormatted" : "21:03",
+    "fullImage" : "originals\/IMG_4131.jpg",
+    "timestamp" : "2026:12:15 21:03:33",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4132",
+    "cardImage" : "cards\/IMG_4132.jpg",
+    "sourceFilename" : "IMG_4132.HEIC",
+    "qualityScore" : 0.3915608723958333,
+    "cropRectNorm" : [
+      0.10971373692154884,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 957.6389582283819,
+    "cardNumber" : 20,
+    "faceCount" : 3,
+    "rarity" : "rare",
+    "timeFormatted" : "21:03",
+    "fullImage" : "originals\/IMG_4132.jpg",
+    "timestamp" : "2026:12:15 21:03:37",
+    "category" : "gruppo"
+  },
+  {
+    "id" : "IMG_4133_1",
+    "cardImage" : "cards\/IMG_4133_1.jpg",
+    "sourceFilename" : "IMG_4133.HEIC",
+    "qualityScore" : 0.4818522135416667,
+    "cropRectNorm" : [
+      0,
+      0,
+      0.5222339534759521,
+      0.9284159172905816
+    ],
+    "sharpness" : 1614.8206424627535,
+    "cardNumber" : 21,
+    "faceCount" : 3,
+    "rarity" : "epic",
+    "timeFormatted" : "21:03",
+    "fullImage" : "originals\/IMG_4133.jpg",
+    "timestamp" : "2026:12:15 21:03:45",
+    "category" : "gruppo"
+  },
+  {
+    "id" : "IMG_4133_2",
+    "cardImage" : "cards\/IMG_4133_2.jpg",
+    "sourceFilename" : "IMG_4133.HEIC",
+    "qualityScore" : 0.646484375,
+    "cropRectNorm" : [
+      0.40844409376382823,
+      0.31308830461502074,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 1614.8206424627535,
+    "cardNumber" : 22,
+    "faceCount" : 1,
+    "rarity" : "legendary",
+    "timeFormatted" : "21:03",
+    "liveVideo" : "live\/IMG_4133_2.mp4",
+    "fullImage" : "originals\/IMG_4133.jpg",
+    "timestamp" : "2026:12:15 21:03:45",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4134_1",
+    "cardImage" : "cards\/IMG_4134_1.jpg",
+    "sourceFilename" : "IMG_4134.HEIC",
+    "qualityScore" : 0.4439697265625,
+    "cropRectNorm" : [
+      0.03728322684764862,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 285.81729087731463,
+    "cardNumber" : 23,
+    "faceCount" : 2,
+    "rarity" : "rare",
+    "timeFormatted" : "21:03",
+    "fullImage" : "originals\/IMG_4134.jpg",
+    "timestamp" : "2026:12:15 21:03:53",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4134_2",
+    "cardImage" : "cards\/IMG_4134_2.jpg",
+    "sourceFilename" : "IMG_4134.HEIC",
+    "qualityScore" : 0.37646484375,
+    "cropRectNorm" : [
+      0.62875,
+      0.2018159695625305,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 285.81729087731463,
+    "cardNumber" : 24,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:03",
+    "fullImage" : "originals\/IMG_4134.jpg",
+    "timestamp" : "2026:12:15 21:03:53",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4135_1",
+    "cardImage" : "cards\/IMG_4135_1.jpg",
+    "sourceFilename" : "IMG_4135.HEIC",
+    "qualityScore" : 0.5087890625,
+    "cropRectNorm" : [
+      0,
+      0.23599479279518126,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 303.0736204932888,
+    "cardNumber" : 25,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:04",
+    "fullImage" : "originals\/IMG_4135.jpg",
+    "timestamp" : "2026:12:15 21:04:00",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4135_2",
+    "cardImage" : "cards\/IMG_4135_2.jpg",
+    "sourceFilename" : "IMG_4135.HEIC",
+    "qualityScore" : 0.4595540364583333,
+    "cropRectNorm" : [
+      0.3136788308620453,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 303.0736204932888,
+    "cardNumber" : 26,
+    "faceCount" : 3,
+    "rarity" : "rare",
+    "timeFormatted" : "21:04",
+    "fullImage" : "originals\/IMG_4135.jpg",
+    "timestamp" : "2026:12:15 21:04:00",
+    "category" : "gruppo"
+  },
+  {
+    "id" : "IMG_4136",
+    "cardImage" : "cards\/IMG_4136.jpg",
+    "sourceFilename" : "IMG_4136.HEIC",
+    "qualityScore" : 0.46142578125,
+    "cropRectNorm" : [
+      0.17232730984687805,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 653.0247366120553,
+    "cardNumber" : 27,
+    "faceCount" : 2,
+    "rarity" : "rare",
+    "timeFormatted" : "21:04",
+    "fullImage" : "originals\/IMG_4136.jpg",
+    "timestamp" : "2026:12:15 21:04:07",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4137_1",
+    "cardImage" : "cards\/IMG_4137_1.jpg",
+    "sourceFilename" : "IMG_4137.HEIC",
+    "qualityScore" : 0.646484375,
+    "cropRectNorm" : [
+      0.046563885360956216,
+      0.05857059121131896,
+      0.5073380783200263,
+      0.9019343614578246
+    ],
+    "sharpness" : 368.8615499756568,
+    "cardNumber" : 28,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "21:04",
+    "fullImage" : "originals\/IMG_4137.jpg",
+    "timestamp" : "2026:12:15 21:04:11",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4137_2",
+    "cardImage" : "cards\/IMG_4137_2.jpg",
+    "sourceFilename" : "IMG_4137.HEIC",
+    "qualityScore" : 0.53173828125,
+    "cropRectNorm" : [
+      0.5398577656596899,
+      0.16572941839694977,
+      0.40873127058148384,
+      0.7266333699226379
+    ],
+    "sharpness" : 368.8615499756568,
+    "cardNumber" : 29,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "21:04",
+    "fullImage" : "originals\/IMG_4137.jpg",
+    "timestamp" : "2026:12:15 21:04:11",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4138",
+    "cardImage" : "cards\/IMG_4138.jpg",
+    "sourceFilename" : "IMG_4138.HEIC",
+    "qualityScore" : 0.486083984375,
+    "cropRectNorm" : [
+      0.20510707795619965,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 1307.7060433254244,
+    "cardNumber" : 30,
+    "faceCount" : 2,
+    "rarity" : "epic",
+    "timeFormatted" : "21:04",
+    "fullImage" : "originals\/IMG_4138.jpg",
+    "timestamp" : "2026:12:15 21:04:14",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4139",
+    "cardImage" : "cards\/IMG_4139.jpg",
+    "sourceFilename" : "IMG_4139.HEIC",
+    "qualityScore" : 0.67919921875,
+    "cropRectNorm" : [
+      0.35623590722680093,
+      0.11180827617645266,
+      0.49960784465074537,
+      0.8881917238235474
+    ],
+    "sharpness" : 1028.9154155875217,
+    "cardNumber" : 31,
+    "faceCount" : 1,
+    "rarity" : "legendary",
+    "timeFormatted" : "21:04",
+    "liveVideo" : "live\/IMG_4139.mp4",
+    "fullImage" : "originals\/IMG_4139.jpg",
+    "timestamp" : "2026:12:15 21:04:19",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4140",
+    "cardImage" : "cards\/IMG_4140.jpg",
+    "sourceFilename" : "IMG_4140.HEIC",
+    "qualityScore" : 0.570068359375,
+    "cropRectNorm" : [
+      0.12325312197208405,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 840.9493172518578,
+    "cardNumber" : 32,
+    "faceCount" : 2,
+    "rarity" : "epic",
+    "timeFormatted" : "21:04",
+    "fullImage" : "originals\/IMG_4140.jpg",
+    "timestamp" : "2026:12:15 21:04:30",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4141_1",
+    "cardImage" : "cards\/IMG_4141_1.jpg",
+    "sourceFilename" : "IMG_4141.HEIC",
+    "qualityScore" : 0.6533203125,
+    "cropRectNorm" : [
+      0.01726003542542458,
+      0.2449363835811615,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 781.7823297746709,
+    "cardNumber" : 33,
+    "faceCount" : 1,
+    "rarity" : "epic",
+    "timeFormatted" : "21:04",
+    "fullImage" : "originals\/IMG_4141.jpg",
+    "timestamp" : "2026:12:15 21:04:47",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4141_2",
+    "cardImage" : "cards\/IMG_4141_2.jpg",
+    "sourceFilename" : "IMG_4141.HEIC",
+    "qualityScore" : 0.637939453125,
+    "cropRectNorm" : [
+      0.290447361767292,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 781.7823297746709,
+    "cardNumber" : 34,
+    "faceCount" : 2,
+    "rarity" : "legendary",
+    "timeFormatted" : "21:04",
+    "liveVideo" : "live\/IMG_4141_2.mp4",
+    "fullImage" : "originals\/IMG_4141.jpg",
+    "timestamp" : "2026:12:15 21:04:47",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4142",
+    "cardImage" : "cards\/IMG_4142.jpg",
+    "sourceFilename" : "IMG_4142.HEIC",
+    "qualityScore" : 0.57958984375,
+    "cropRectNorm" : [
+      0.24491126835346222,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 792.2135081499755,
+    "cardNumber" : 35,
+    "faceCount" : 2,
+    "rarity" : "epic",
+    "timeFormatted" : "21:05",
+    "fullImage" : "originals\/IMG_4142.jpg",
+    "timestamp" : "2026:12:15 21:05:01",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4143",
+    "cardImage" : "cards\/IMG_4143.jpg",
+    "sourceFilename" : "IMG_4143.HEIC",
+    "qualityScore" : 0.5439453125,
+    "cropRectNorm" : [
+      0.41747380010783675,
+      0.12692126810550697,
+      0.43518176749348636,
+      0.7736564755439758
+    ],
+    "sharpness" : 568.2790647756311,
+    "cardNumber" : 36,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "21:05",
+    "fullImage" : "originals\/IMG_4143.jpg",
+    "timestamp" : "2026:12:15 21:05:04",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4144",
+    "cardImage" : "cards\/IMG_4144.jpg",
+    "sourceFilename" : "IMG_4144.HEIC",
+    "qualityScore" : 0.4404296875,
+    "cropRectNorm" : [
+      0.23190051317214966,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 166.13664063681247,
+    "cardNumber" : 37,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:05",
+    "fullImage" : "originals\/IMG_4144.jpg",
+    "timestamp" : "2026:12:15 21:05:10",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4145_1",
+    "cardImage" : "cards\/IMG_4145_1.jpg",
+    "sourceFilename" : "IMG_4145.HEIC",
+    "qualityScore" : 0.5244140625,
+    "cropRectNorm" : [
+      0,
+      0.1389773297309876,
+      0.47483857512474065,
+      0.8441574668884277
+    ],
+    "sharpness" : 182.99969643513813,
+    "cardNumber" : 38,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:05",
+    "fullImage" : "originals\/IMG_4145.jpg",
+    "timestamp" : "2026:12:15 21:05:19",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4145_2",
+    "cardImage" : "cards\/IMG_4145_2.jpg",
+    "sourceFilename" : "IMG_4145.HEIC",
+    "qualityScore" : 0.521484375,
+    "cropRectNorm" : [
+      0.36033687442541124,
+      0.07273429274559019,
+      0.47537012994289396,
+      0.8451024532318115
+    ],
+    "sharpness" : 182.99969643513813,
+    "cardNumber" : 39,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:05",
+    "fullImage" : "originals\/IMG_4145.jpg",
+    "timestamp" : "2026:12:15 21:05:19",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4146",
+    "cardImage" : "cards\/IMG_4146.jpg",
+    "sourceFilename" : "IMG_4146.HEIC",
+    "qualityScore" : 0.5498046875,
+    "cropRectNorm" : [
+      0.06056102737784386,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 181.3052475530977,
+    "cardNumber" : 40,
+    "faceCount" : 2,
+    "rarity" : "rare",
+    "timeFormatted" : "21:05",
+    "fullImage" : "originals\/IMG_4146.jpg",
+    "timestamp" : "2026:12:15 21:05:19",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4147",
+    "cardImage" : "cards\/IMG_4147.jpg",
+    "sourceFilename" : "IMG_4147.HEIC",
+    "qualityScore" : 0.571044921875,
+    "cropRectNorm" : [
+      0.1440015584230423,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 152.35212965682527,
+    "cardNumber" : 41,
+    "faceCount" : 2,
+    "rarity" : "rare",
+    "timeFormatted" : "21:05",
+    "fullImage" : "originals\/IMG_4147.jpg",
+    "timestamp" : "2026:12:15 21:05:20",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4148",
+    "cardImage" : "cards\/IMG_4148.jpg",
+    "sourceFilename" : "IMG_4148.HEIC",
+    "qualityScore" : 0.62744140625,
+    "cropRectNorm" : [
+      0.18445161543786526,
+      0.0305289626121521,
+      0.5453274585306644,
+      0.9694710373878479
+    ],
+    "sharpness" : 364.5223106018124,
+    "cardNumber" : 42,
+    "faceCount" : 2,
+    "rarity" : "epic",
+    "timeFormatted" : "21:05",
+    "fullImage" : "originals\/IMG_4148.jpg",
+    "timestamp" : "2026:12:15 21:05:32",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4149",
+    "cardImage" : "cards\/IMG_4149.jpg",
+    "sourceFilename" : "IMG_4149.HEIC",
+    "qualityScore" : 0.4853515625,
+    "cropRectNorm" : [
+      0.2620491307228804,
+      0.26153262436389924,
+      0.39650994613766666,
+      0.7049065709114074
+    ],
+    "sharpness" : 459.8648727862712,
+    "cardNumber" : 43,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "21:05",
+    "fullImage" : "originals\/IMG_4149.jpg",
+    "timestamp" : "2026:12:15 21:05:47",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4151",
+    "cardImage" : "cards\/IMG_4151.jpg",
+    "sourceFilename" : "IMG_4151.HEIC",
+    "qualityScore" : 0.7021484375,
+    "cropRectNorm" : [
+      0.32888841807842256,
+      0.21505355000495907,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 143.47915509182053,
+    "cardNumber" : 44,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "21:05",
+    "fullImage" : "originals\/IMG_4151.jpg",
+    "timestamp" : "2026:12:15 21:05:59",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4152",
+    "cardImage" : "cards\/IMG_4152.jpg",
+    "sourceFilename" : "IMG_4152.HEIC",
+    "qualityScore" : 0.169677734375,
+    "cropRectNorm" : [
+      0.18655757784843446,
+      0.3399627574443817,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 1089.1509571574886,
+    "cardNumber" : 45,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:06",
+    "fullImage" : "originals\/IMG_4152.jpg",
+    "timestamp" : "2026:12:15 21:06:08",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4153_1",
+    "cardImage" : "cards\/IMG_4153_1.jpg",
+    "sourceFilename" : "IMG_4153.HEIC",
+    "qualityScore" : 0.638671875,
+    "cropRectNorm" : [
+      0.06402506113052368,
+      0.2213281013727188,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 636.7627995275309,
+    "cardNumber" : 46,
+    "faceCount" : 1,
+    "rarity" : "epic",
+    "timeFormatted" : "21:06",
+    "fullImage" : "originals\/IMG_4153.jpg",
+    "timestamp" : "2026:12:15 21:06:19",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4153_2",
+    "cardImage" : "cards\/IMG_4153_2.jpg",
+    "sourceFilename" : "IMG_4153.HEIC",
+    "qualityScore" : 0.3955078125,
+    "cropRectNorm" : [
+      0.4981794822216034,
+      0.28414332053661345,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 636.7627995275309,
+    "cardNumber" : 47,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:06",
+    "fullImage" : "originals\/IMG_4153.jpg",
+    "timestamp" : "2026:12:15 21:06:19",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4154",
+    "cardImage" : "cards\/IMG_4154.jpg",
+    "sourceFilename" : "IMG_4154.HEIC",
+    "qualityScore" : 0.39306640625,
+    "cropRectNorm" : [
+      0.17103584930300714,
+      0.05198416948318484,
+      0.43834163099527357,
+      0.7792740106582642
+    ],
+    "sharpness" : 154.01380965552374,
+    "cardNumber" : 48,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:06",
+    "fullImage" : "originals\/IMG_4154.jpg",
+    "timestamp" : "2026:12:15 21:06:29",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4155",
+    "cardImage" : "cards\/IMG_4155.jpg",
+    "sourceFilename" : "IMG_4155.HEIC",
+    "qualityScore" : 0.41748046875,
+    "cropRectNorm" : [
+      0.16766607016324997,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 1304.7035296364195,
+    "cardNumber" : 49,
+    "faceCount" : 3,
+    "rarity" : "epic",
+    "timeFormatted" : "21:06",
+    "fullImage" : "originals\/IMG_4155.jpg",
+    "timestamp" : "2026:12:15 21:06:47",
+    "category" : "gruppo"
+  },
+  {
+    "id" : "IMG_4156",
+    "cardImage" : "cards\/IMG_4156.jpg",
+    "sourceFilename" : "IMG_4156.HEIC",
+    "qualityScore" : 0.42822265625,
+    "cropRectNorm" : [
+      0.02876438945531845,
+      0.16954688515928057,
+      0.43457645177841187,
+      0.7725803587171767
+    ],
+    "sharpness" : 1082.2338994679264,
+    "cardNumber" : 50,
+    "faceCount" : 2,
+    "rarity" : "epic",
+    "timeFormatted" : "21:06",
+    "fullImage" : "originals\/IMG_4156.jpg",
+    "timestamp" : "2026:12:15 21:06:50",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4157",
+    "cardImage" : "cards\/IMG_4157.jpg",
+    "sourceFilename" : "IMG_4157.HEIC",
+    "qualityScore" : 0.545654296875,
+    "cropRectNorm" : [
+      0.12996376864612103,
+      0.0002721879217359755,
+      0.5623468942940235,
+      0.999727812078264
+    ],
+    "sharpness" : 209.46744872591486,
+    "cardNumber" : 51,
+    "faceCount" : 2,
+    "rarity" : "rare",
+    "timeFormatted" : "21:07",
+    "fullImage" : "originals\/IMG_4157.jpg",
+    "timestamp" : "2026:12:15 21:07:23",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4158",
+    "cardImage" : "cards\/IMG_4158.jpg",
+    "sourceFilename" : "IMG_4158.HEIC",
+    "qualityScore" : 0.560302734375,
+    "cropRectNorm" : [
+      0.12927210330963135,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 172.80639671800358,
+    "cardNumber" : 52,
+    "faceCount" : 2,
+    "rarity" : "rare",
+    "timeFormatted" : "21:07",
+    "fullImage" : "originals\/IMG_4158.jpg",
+    "timestamp" : "2026:12:15 21:07:24",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4159_1",
+    "cardImage" : "cards\/IMG_4159_1.jpg",
+    "sourceFilename" : "IMG_4159.HEIC",
+    "qualityScore" : 0.52685546875,
+    "cropRectNorm" : [
+      0,
+      0.27507061443328856,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 2468.690404976159,
+    "cardNumber" : 53,
+    "faceCount" : 1,
+    "rarity" : "epic",
+    "timeFormatted" : "21:07",
+    "fullImage" : "originals\/IMG_4159.jpg",
+    "timestamp" : "2026:12:15 21:07:37",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4159_2",
+    "cardImage" : "cards\/IMG_4159_2.jpg",
+    "sourceFilename" : "IMG_4159.HEIC",
+    "qualityScore" : 0.279296875,
+    "cropRectNorm" : [
+      0.561499582529068,
+      0.32384308359622954,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 2468.690404976159,
+    "cardNumber" : 54,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "21:07",
+    "fullImage" : "originals\/IMG_4159.jpg",
+    "timestamp" : "2026:12:15 21:07:37",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4162",
+    "cardImage" : "cards\/IMG_4162.jpg",
+    "sourceFilename" : "IMG_4162.HEIC",
+    "qualityScore" : 0.47607421875,
+    "cropRectNorm" : [
+      0.16011985018849373,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 580.182141662195,
+    "cardNumber" : 55,
+    "faceCount" : 3,
+    "rarity" : "rare",
+    "timeFormatted" : "21:08",
+    "fullImage" : "originals\/IMG_4162.jpg",
+    "timestamp" : "2026:12:15 21:08:07",
+    "category" : "gruppo"
+  },
+  {
+    "id" : "IMG_4163",
+    "cardImage" : "cards\/IMG_4163.jpg",
+    "sourceFilename" : "IMG_4163.HEIC",
+    "qualityScore" : 0.4750162760416667,
+    "cropRectNorm" : [
+      0.14288530498743057,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 405.3958568330833,
+    "cardNumber" : 56,
+    "faceCount" : 3,
+    "rarity" : "rare",
+    "timeFormatted" : "21:08",
+    "fullImage" : "originals\/IMG_4163.jpg",
+    "timestamp" : "2026:12:15 21:08:08",
+    "category" : "gruppo"
+  },
+  {
+    "id" : "IMG_4165",
+    "cardImage" : "cards\/IMG_4165.jpg",
+    "sourceFilename" : "IMG_4165.HEIC",
+    "qualityScore" : 0.4609375,
+    "cropRectNorm" : [
+      0.4771789442002773,
+      0.22458074173927303,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 278.89852676446407,
+    "cardNumber" : 57,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:08",
+    "fullImage" : "originals\/IMG_4165.jpg",
+    "timestamp" : "2026:12:15 21:08:34",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4166",
+    "cardImage" : "cards\/IMG_4166.jpg",
+    "sourceFilename" : "IMG_4166.HEIC",
+    "qualityScore" : 0.410888671875,
+    "cropRectNorm" : [
+      0.4199243354797363,
+      0.14641322872638698,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 184.22405517500644,
+    "cardNumber" : 58,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:08",
+    "fullImage" : "originals\/IMG_4166.jpg",
+    "timestamp" : "2026:12:15 21:08:41",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4168_1",
+    "cardImage" : "cards\/IMG_4168_1.jpg",
+    "sourceFilename" : "IMG_4168.HEIC",
+    "qualityScore" : 0.452392578125,
+    "cropRectNorm" : [
+      0,
+      0.1019988053202629,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 1285.3585081675992,
+    "cardNumber" : 59,
+    "faceCount" : 1,
+    "rarity" : "epic",
+    "timeFormatted" : "21:14",
+    "fullImage" : "originals\/IMG_4168.jpg",
+    "timestamp" : "2026:12:15 21:14:44",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4168_2",
+    "cardImage" : "cards\/IMG_4168_2.jpg",
+    "sourceFilename" : "IMG_4168.HEIC",
+    "qualityScore" : 0.586669921875,
+    "cropRectNorm" : [
+      0.2240334190428257,
+      0.11346537537044948,
+      0.49867572635412216,
+      0.8865346246295505
+    ],
+    "sharpness" : 1285.3585081675992,
+    "cardNumber" : 60,
+    "faceCount" : 2,
+    "rarity" : "legendary",
+    "timeFormatted" : "21:14",
+    "liveVideo" : "live\/IMG_4168_2.mp4",
+    "fullImage" : "originals\/IMG_4168.jpg",
+    "timestamp" : "2026:12:15 21:14:44",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4170",
+    "cardImage" : "cards\/IMG_4170.jpg",
+    "sourceFilename" : "IMG_4170.HEIC",
+    "qualityScore" : 0.29949951171875,
+    "cropRectNorm" : [
+      0.05668521299958229,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 727.7330934806406,
+    "cardNumber" : 61,
+    "faceCount" : 2,
+    "rarity" : "common",
+    "timeFormatted" : "21:15",
+    "fullImage" : "originals\/IMG_4170.jpg",
+    "timestamp" : "2026:12:15 21:15:03",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4171_1",
+    "cardImage" : "cards\/IMG_4171_1.jpg",
+    "sourceFilename" : "IMG_4171.HEIC",
+    "qualityScore" : 0.281494140625,
+    "cropRectNorm" : [
+      0.060074375867843616,
+      0.33999999999999997,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 896.5031743503408,
+    "cardNumber" : 62,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:15",
+    "fullImage" : "originals\/IMG_4171.jpg",
+    "timestamp" : "2026:12:15 21:15:09",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4171_2",
+    "cardImage" : "cards\/IMG_4171_2.jpg",
+    "sourceFilename" : "IMG_4171.HEIC",
+    "qualityScore" : 0.1893310546875,
+    "cropRectNorm" : [
+      0.38542141571640964,
+      0.33999999999999997,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 896.5031743503408,
+    "cardNumber" : 63,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:15",
+    "fullImage" : "originals\/IMG_4171.jpg",
+    "timestamp" : "2026:12:15 21:15:09",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4171_3",
+    "cardImage" : "cards\/IMG_4171_3.jpg",
+    "sourceFilename" : "IMG_4171.HEIC",
+    "qualityScore" : 0.2490234375,
+    "cropRectNorm" : [
+      0.6287499999999999,
+      0.33999999999999997,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 896.5031743503408,
+    "cardNumber" : 64,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:15",
+    "fullImage" : "originals\/IMG_4171.jpg",
+    "timestamp" : "2026:12:15 21:15:09",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4172_1",
+    "cardImage" : "cards\/IMG_4172_1.jpg",
+    "sourceFilename" : "IMG_4172.HEIC",
+    "qualityScore" : 0.12908935546875,
+    "cropRectNorm" : [
+      0,
+      0.33999999999999997,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 215.8311185791994,
+    "cardNumber" : 65,
+    "faceCount" : 2,
+    "rarity" : "common",
+    "timeFormatted" : "21:15",
+    "fullImage" : "originals\/IMG_4172.jpg",
+    "timestamp" : "2026:12:15 21:15:14",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4172_2",
+    "cardImage" : "cards\/IMG_4172_2.jpg",
+    "sourceFilename" : "IMG_4172.HEIC",
+    "qualityScore" : 0.13848876953125,
+    "cropRectNorm" : [
+      0.42489620290696617,
+      0.33999999999999997,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 215.8311185791994,
+    "cardNumber" : 66,
+    "faceCount" : 2,
+    "rarity" : "common",
+    "timeFormatted" : "21:15",
+    "fullImage" : "originals\/IMG_4172.jpg",
+    "timestamp" : "2026:12:15 21:15:14",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4173_1",
+    "cardImage" : "cards\/IMG_4173_1.jpg",
+    "sourceFilename" : "IMG_4173.HEIC",
+    "qualityScore" : 0.143310546875,
+    "cropRectNorm" : [
+      0.02546095848083496,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 183.4457781148943,
+    "cardNumber" : 67,
+    "faceCount" : 3,
+    "rarity" : "common",
+    "timeFormatted" : "21:15",
+    "fullImage" : "originals\/IMG_4173.jpg",
+    "timestamp" : "2026:12:15 21:15:21",
+    "category" : "gruppo"
+  },
+  {
+    "id" : "IMG_4173_2",
+    "cardImage" : "cards\/IMG_4173_2.jpg",
+    "sourceFilename" : "IMG_4173.HEIC",
+    "qualityScore" : 0.2164306640625,
+    "cropRectNorm" : [
+      0.6287499999999999,
+      0.33999999999999997,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 183.4457781148943,
+    "cardNumber" : 68,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:15",
+    "fullImage" : "originals\/IMG_4173.jpg",
+    "timestamp" : "2026:12:15 21:15:21",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4176_1",
+    "cardImage" : "cards\/IMG_4176_1.jpg",
+    "sourceFilename" : "IMG_4176.HEIC",
+    "qualityScore" : 0.5099283854166666,
+    "cropRectNorm" : [
+      0,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 1560.268980899565,
+    "cardNumber" : 69,
+    "faceCount" : 3,
+    "rarity" : "legendary",
+    "timeFormatted" : "21:16",
+    "liveVideo" : "live\/IMG_4176_1.mp4",
+    "fullImage" : "originals\/IMG_4176.jpg",
+    "timestamp" : "2026:12:15 21:16:11",
+    "category" : "gruppo"
+  },
+  {
+    "id" : "IMG_4176_2",
+    "cardImage" : "cards\/IMG_4176_2.jpg",
+    "sourceFilename" : "IMG_4176.HEIC",
+    "qualityScore" : 0.364501953125,
+    "cropRectNorm" : [
+      0.5359318628162145,
+      0.33999999999999997,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 1560.268980899565,
+    "cardNumber" : 70,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "21:16",
+    "fullImage" : "originals\/IMG_4176.jpg",
+    "timestamp" : "2026:12:15 21:16:11",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4177",
+    "cardImage" : "cards\/IMG_4177.jpg",
+    "sourceFilename" : "IMG_4177.HEIC",
+    "qualityScore" : 0.4991455078125,
+    "cropRectNorm" : [
+      0.1391942873597145,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 1510.9196689199412,
+    "cardNumber" : 71,
+    "faceCount" : 2,
+    "rarity" : "legendary",
+    "timeFormatted" : "21:16",
+    "liveVideo" : "live\/IMG_4177.mp4",
+    "fullImage" : "originals\/IMG_4177.jpg",
+    "timestamp" : "2026:12:15 21:16:23",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4178",
+    "cardImage" : "cards\/IMG_4178.jpg",
+    "sourceFilename" : "IMG_4178.HEIC",
+    "qualityScore" : 0.66943359375,
+    "cropRectNorm" : [
+      0.19920932222157717,
+      0.19446622331937155,
+      0.4531127493828535,
+      0.8055337766806284
+    ],
+    "sharpness" : 598.8199637604097,
+    "cardNumber" : 72,
+    "faceCount" : 2,
+    "rarity" : "legendary",
+    "timeFormatted" : "21:16",
+    "liveVideo" : "live\/IMG_4178.mp4",
+    "fullImage" : "originals\/IMG_4178.jpg",
+    "timestamp" : "2026:12:15 21:16:26",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4179",
+    "cardImage" : "cards\/IMG_4179.jpg",
+    "sourceFilename" : "IMG_4179.HEIC",
+    "qualityScore" : 0.251953125,
+    "cropRectNorm" : [
+      0.3154692369699478,
+      0.22591428390741344,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 397.83833211578275,
+    "cardNumber" : 73,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:16",
+    "fullImage" : "originals\/IMG_4179.jpg",
+    "timestamp" : "2026:12:15 21:16:30",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4181",
+    "cardImage" : "cards\/IMG_4181.jpg",
+    "sourceFilename" : "IMG_4181.HEIC",
+    "qualityScore" : 0.343505859375,
+    "cropRectNorm" : [
+      0.17989487946033478,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 120.09353239452446,
+    "cardNumber" : 74,
+    "faceCount" : 2,
+    "rarity" : "common",
+    "timeFormatted" : "21:16",
+    "fullImage" : "originals\/IMG_4181.jpg",
+    "timestamp" : "2026:12:15 21:16:41",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4182",
+    "cardImage" : "cards\/IMG_4182.jpg",
+    "sourceFilename" : "IMG_4182.HEIC",
+    "qualityScore" : 0.4921875,
+    "cropRectNorm" : [
+      0.3922417479753494,
+      0.2418849982976913,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 124.31985203136226,
+    "cardNumber" : 75,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:16",
+    "fullImage" : "originals\/IMG_4182.jpg",
+    "timestamp" : "2026:12:15 21:16:42",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4183_1",
+    "cardImage" : "cards\/IMG_4183_1.jpg",
+    "sourceFilename" : "IMG_4183.HEIC",
+    "qualityScore" : 0.6015625,
+    "cropRectNorm" : [
+      0,
+      0.2562268146872521,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 530.3710467769123,
+    "cardNumber" : 76,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "21:16",
+    "fullImage" : "originals\/IMG_4183.jpg",
+    "timestamp" : "2026:12:15 21:16:49",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4183_2",
+    "cardImage" : "cards\/IMG_4183_2.jpg",
+    "sourceFilename" : "IMG_4183.HEIC",
+    "qualityScore" : 0.6083984375,
+    "cropRectNorm" : [
+      0.32825497716665264,
+      0.28014510056972497,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 530.3710467769123,
+    "cardNumber" : 77,
+    "faceCount" : 1,
+    "rarity" : "epic",
+    "timeFormatted" : "21:16",
+    "fullImage" : "originals\/IMG_4183.jpg",
+    "timestamp" : "2026:12:15 21:16:49",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4184",
+    "cardImage" : "cards\/IMG_4184.jpg",
+    "sourceFilename" : "IMG_4184.HEIC",
+    "qualityScore" : 0.336181640625,
+    "cropRectNorm" : [
+      0.2174199688434601,
+      0.1721284606218338,
+      0.37124999999999997,
+      0.66
+    ],
+    "sharpness" : 381.08743143697717,
+    "cardNumber" : 78,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:17",
+    "fullImage" : "originals\/IMG_4184.jpg",
+    "timestamp" : "2026:12:15 21:17:15",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4187",
+    "cardImage" : "cards\/IMG_4187.jpg",
+    "sourceFilename" : "IMG_4187.HEIC",
+    "qualityScore" : 0.5771484375,
+    "cropRectNorm" : [
+      0.17652799934148788,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 997.1108751891718,
+    "cardNumber" : 79,
+    "faceCount" : 2,
+    "rarity" : "legendary",
+    "timeFormatted" : "21:17",
+    "liveVideo" : "live\/IMG_4187.mp4",
+    "fullImage" : "originals\/IMG_4187.jpg",
+    "timestamp" : "2026:12:15 21:17:42",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4188",
+    "cardImage" : "cards\/IMG_4188.jpg",
+    "sourceFilename" : "IMG_4188.HEIC",
+    "qualityScore" : 0.5174560546875,
+    "cropRectNorm" : [
+      0.19489831291139126,
+      0.10983726051118639,
+      0.5007165409624577,
+      0.8901627394888136
+    ],
+    "sharpness" : 1070.270712793834,
+    "cardNumber" : 80,
+    "faceCount" : 2,
+    "rarity" : "epic",
+    "timeFormatted" : "21:17",
+    "fullImage" : "originals\/IMG_4188.jpg",
+    "timestamp" : "2026:12:15 21:17:43",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4190",
+    "cardImage" : "cards\/IMG_4190.jpg",
+    "sourceFilename" : "IMG_4190.HEIC",
+    "qualityScore" : 0.21002197265625,
+    "cropRectNorm" : [
+      0.2998926961794496,
+      0.2028167876601219,
+      0.3835092287510633,
+      0.6817941844463348
+    ],
+    "sharpness" : 152.09234555608177,
+    "cardNumber" : 81,
+    "faceCount" : 2,
+    "rarity" : "common",
+    "timeFormatted" : "21:19",
+    "fullImage" : "originals\/IMG_4190.jpg",
+    "timestamp" : "2026:12:15 21:19:14",
+    "category" : "coppia"
+  },
+  {
+    "id" : "IMG_4191",
+    "cardImage" : "cards\/IMG_4191.jpg",
+    "sourceFilename" : "IMG_4191.HEIC",
+    "qualityScore" : 0.185302734375,
+    "cropRectNorm" : [
+      0.2467458489537239,
+      0.33999999999999997,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 172.25324383880667,
+    "cardNumber" : 82,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:19",
+    "fullImage" : "originals\/IMG_4191.jpg",
+    "timestamp" : "2026:12:15 21:19:15",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4193_1",
+    "cardImage" : "cards\/IMG_4193_1.jpg",
+    "sourceFilename" : "IMG_4193.HEIC",
+    "qualityScore" : 0.14306640625,
+    "cropRectNorm" : [
+      0,
+      0.21885752635796868,
+      0.3418002927303314,
+      0.6076449648539225
+    ],
+    "sharpness" : 443.50148901517326,
+    "cardNumber" : 83,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:19",
+    "fullImage" : "originals\/IMG_4193.jpg",
+    "timestamp" : "2026:12:15 21:19:34",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4193_2",
+    "cardImage" : "cards\/IMG_4193_2.jpg",
+    "sourceFilename" : "IMG_4193.HEIC",
+    "qualityScore" : 0.2200927734375,
+    "cropRectNorm" : [
+      0.20871361523866652,
+      0.22998594424724575,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 443.50148901517326,
+    "cardNumber" : 84,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:19",
+    "fullImage" : "originals\/IMG_4193.jpg",
+    "timestamp" : "2026:12:15 21:19:34",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4193_3",
+    "cardImage" : "cards\/IMG_4193_3.jpg",
+    "sourceFilename" : "IMG_4193.HEIC",
+    "qualityScore" : 0.277587890625,
+    "cropRectNorm" : [
+      0.5207823905348777,
+      0.18015802583694454,
+      0.37125,
+      0.66
+    ],
+    "sharpness" : 443.50148901517326,
+    "cardNumber" : 85,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:19",
+    "fullImage" : "originals\/IMG_4193.jpg",
+    "timestamp" : "2026:12:15 21:19:34",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "21D9CD2A-5387-4F7D-AF57-1A7A4A8B519B",
+    "cardImage" : "cards\/21D9CD2A-5387-4F7D-AF57-1A7A4A8B519B.jpg",
+    "sourceFilename" : "21D9CD2A-5387-4F7D-AF57-1A7A4A8B519B.jpg",
+    "qualityScore" : 0.572265625,
+    "cropRectNorm" : [
+      0.06996893032041139,
+      0.2295340728759766,
+      0.9254108539492498,
+      0.6943948984146118
+    ],
+    "sharpness" : 907.2634842498273,
+    "cardNumber" : 86,
+    "faceCount" : 1,
+    "rarity" : "epic",
+    "timeFormatted" : "21:50",
+    "fullImage" : "originals\/21D9CD2A-5387-4F7D-AF57-1A7A4A8B519B.jpg",
+    "timestamp" : "2026:12:15 21:50:39",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4200",
+    "cardImage" : "cards\/IMG_4200.jpg",
+    "sourceFilename" : "IMG_4200.HEIC",
+    "qualityScore" : 0.2878011067708333,
+    "cropRectNorm" : [
+      0.2833956880494952,
+      0.04138627373509932,
+      0.49674335308372974,
+      0.8830992943710751
+    ],
+    "sharpness" : 298.32420610628884,
+    "cardNumber" : 87,
+    "faceCount" : 3,
+    "rarity" : "common",
+    "timeFormatted" : "21:59",
+    "fullImage" : "originals\/IMG_4200.jpg",
+    "timestamp" : "2026:12:15 21:59:00",
+    "category" : "gruppo"
+  },
+  {
+    "id" : "IMG_4202",
+    "cardImage" : "cards\/IMG_4202.jpg",
+    "sourceFilename" : "IMG_4202.HEIC",
+    "qualityScore" : 0.478271484375,
+    "cropRectNorm" : [
+      0.38611945360898975,
+      0,
+      0.5062610238790511,
+      0.9000195980072021
+    ],
+    "sharpness" : 133.66007536452722,
+    "cardNumber" : 88,
+    "faceCount" : 1,
+    "rarity" : "common",
+    "timeFormatted" : "21:59",
+    "fullImage" : "originals\/IMG_4202.jpg",
+    "timestamp" : "2026:12:15 21:59:08",
+    "category" : "ritratto"
+  },
+  {
+    "id" : "IMG_4215",
+    "cardImage" : "cards\/IMG_4215.jpg",
+    "sourceFilename" : "IMG_4215.HEIC",
+    "qualityScore" : 0.6376953125,
+    "cropRectNorm" : [
+      0.117292121052742,
+      0,
+      0.5625,
+      1
+    ],
+    "sharpness" : 355.3181897998239,
+    "cardNumber" : 89,
+    "faceCount" : 1,
+    "rarity" : "rare",
+    "timeFormatted" : "22:00",
+    "fullImage" : "originals\/IMG_4215.jpg",
+    "timestamp" : "2026:12:15 22:00:18",
+    "category" : "ritratto"
+  }
+]

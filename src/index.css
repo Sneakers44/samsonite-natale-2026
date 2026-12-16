@@ -1,0 +1,201 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    overscroll-behavior-y: none;
+    background: #12060a;
+    color: #fdf8f0;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* Rich Christmas Velvet & Pine Background */
+.festive-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(168, 28, 52, 0.42), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 85% 95%, rgba(16, 78, 56, 0.34), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 10% 75%, rgba(196, 138, 42, 0.14), transparent 65%),
+    linear-gradient(180deg, #1b070e 0%, #110509 48%, #0b110f 100%);
+}
+
+/* Gold Foil Text */
+.gold-text {
+  background: linear-gradient(135deg, #fff5cc 0%, #f5ce6d 42%, #d89b2b 72%, #fff2b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Booster Pack Foil Shimmer */
+.pack-foil {
+  background:
+    radial-gradient(circle at 22% 18%, rgba(255, 232, 165, 0.25), transparent 42%),
+    radial-gradient(circle at 80% 82%, rgba(255, 198, 92, 0.2), transparent 48%),
+    linear-gradient(145deg, #8e1329 0%, #5b0919 42%, #3a0611 72%, #6e0e22 100%);
+  box-shadow:
+    0 24px 55px rgba(0, 0, 0, 0.65),
+    0 0 40px rgba(216, 155, 43, 0.22),
+    inset 0 1px 1px rgba(255, 238, 185, 0.45),
+    inset 0 -2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.pack-foil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 244, 200, 0.14) 38%,
+    rgba(255, 255, 255, 0.26) 45%,
+    rgba(255, 224, 130, 0.12) 52%,
+    transparent 68%
+  );
+  background-size: 240% 240%;
+  animation: foilSweep 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes foilSweep {
+  0%, 100% { background-position: 120% 0%; }
+  50% { background-position: -30% 100%; }
+}
+
+/* Crimp edge texture for booster pack */
+.pack-crimp {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 232, 165, 0.32) 0px,
+    rgba(255, 232, 165, 0.32) 3px,
+    rgba(75, 10, 22, 0.55) 3px,
+    rgba(75, 10, 22, 0.55) 6px
+  );
+}
+
+/* 3D Holographic Card Shine */
+.holo-card-shell {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.holo-glare {
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  transition: opacity 0.2s ease;
+}
+
+.holo-rainbow {
+  pointer-events: none;
+  mix-blend-mode: color-dodge;
+  background-size: 220% 220%;
+}
+
+/* Rarity Frame Styles */
+.frame-common {
+  background: linear-gradient(155deg, #2e121a 0%, #1d0a10 100%);
+  border: 2px solid rgba(235, 208, 168, 0.35);
+}
+
+.frame-rare {
+  background: linear-gradient(155deg, #162942 0%, #0c1728 55%, #1d3556 100%);
+  border: 2px solid rgba(164, 212, 255, 0.65);
+  box-shadow: 0 12px 32px rgba(34, 118, 214, 0.25);
+}
+
+.frame-epic {
+  background: linear-gradient(155deg, #5c1024 0%, #2a0712 48%, #6d4710 100%);
+  border: 2px solid rgba(246, 206, 105, 0.85);
+  box-shadow: 0 14px 38px rgba(224, 168, 52, 0.32);
+}
+
+.frame-legendary {
+  background: linear-gradient(
+    135deg,
+    #8c172e 0%,
+    #b68020 26%,
+    #4c0d1e 50%,
+    #d6a336 76%,
+    #6b1124 100%
+  );
+  background-size: 200% 200%;
+  animation: legendaryFlow 6s ease infinite;
+  border: 2.5px solid #ffe799;
+  box-shadow:
+    0 18px 46px rgba(244, 189, 64, 0.42),
+    0 0 24px rgba(255, 224, 130, 0.28);
+}
+
+@keyframes legendaryFlow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Pack tear & card deal animations */
+@keyframes packFloat {
+  0%, 100% { transform: translateY(0px) rotate(-0.6deg); }
+  50% { transform: translateY(-7px) rotate(0.6deg); }
+}
+
+.animate-pack-float {
+  animation: packFloat 4.2s ease-in-out infinite;
+}
+
+@keyframes packShake {
+  0%, 100% { transform: translateX(0) rotate(0deg) scale(1.03); }
+  20% { transform: translateX(-6px) rotate(-2deg) scale(1.05); }
+  40% { transform: translateX(6px) rotate(2deg) scale(1.06); }
+  60% { transform: translateX(-5px) rotate(-1.5deg) scale(1.07); }
+  80% { transform: translateX(5px) rotate(1.5deg) scale(1.08); }
+}
+
+.animate-pack-shake {
+  animation: packShake 0.42s ease-in-out;
+}
+
+@keyframes cardPopIn {
+  0% { opacity: 0; transform: translateY(34px) scale(0.86) rotateY(16deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotateY(0deg); }
+}
+
+.animate-card-pop {
+  animation: cardPopIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Falling snow subtle animation */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--snow-op, 0.65);
+  }
+  88% {
+    opacity: var(--snow-op, 0.65);
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 24px), 108vh, 0);
+    opacity: 0;
+  }
+}
+
+.snowflake {
+  position: fixed;
+  top: -10px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 252, 240, 0.95), rgba(255, 242, 210, 0.2));
+  pointer-events: none;
+  animation: snowfall var(--snow-dur, 12s) linear infinite;
+  animation-delay: var(--snow-delay, 0s);
+}
+
+/* Hide scrollbars cleanly */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
