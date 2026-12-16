@@ -1,16 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, Gift, Lock, Music, Pause, Play } from 'lucide-react';
-import { CHRISTMAS_SONGS, ChristmasSong } from '../utils/songs';
+import { ChristmasSong } from '../utils/songs';
 import { festiveAudio } from '../utils/sounds';
 
 interface SongsJukeboxProps {
+  songs: ChristmasSong[];
   unlockedSongIds: string[];
   onGoPlay: () => void;
+  onStartPreview?: () => void;
 }
 
 export const SongsJukebox: React.FC<SongsJukeboxProps> = ({
+  songs,
   unlockedSongIds,
   onGoPlay,
+  onStartPreview,
 }) => {
   const unlockedSet = new Set(unlockedSongIds);
   const [playingId, setPlayingId] = useState<string | null>(null);
@@ -28,6 +32,7 @@ export const SongsJukebox: React.FC<SongsJukeboxProps> = ({
       setPlayingId(null);
       return;
     }
+    onStartPreview?.();
     audioRef.current?.pause();
     const audio = new Audio(`./${song.file}`);
     audioRef.current = audio;
@@ -45,6 +50,8 @@ export const SongsJukebox: React.FC<SongsJukeboxProps> = ({
     document.body.removeChild(a);
   };
 
+  const unlockedCount = songs.filter((s) => unlockedSet.has(s.id)).length;
+
   return (
     <div className="max-w-xl mx-auto">
       <div className="flex items-center justify-between mb-3 px-1">
@@ -58,12 +65,12 @@ export const SongsJukebox: React.FC<SongsJukeboxProps> = ({
           </p>
         </div>
         <span className="shrink-0 px-3 py-1 rounded-full bg-amber-300/15 border border-amber-300/40 text-xs font-extrabold text-amber-200">
-          {unlockedSongIds.length}/{CHRISTMAS_SONGS.length}
+          {unlockedCount}/{songs.length}
         </span>
       </div>
 
       <div className="space-y-2.5">
-        {CHRISTMAS_SONGS.map((song, idx) => {
+        {songs.map((song, idx) => {
           const unlocked = unlockedSet.has(song.id);
           const isPlaying = playingId === song.id;
 
@@ -118,7 +125,8 @@ export const SongsJukebox: React.FC<SongsJukeboxProps> = ({
                   {song.emoji} {song.title}
                 </p>
                 <p className="text-[11px] text-amber-200/70 truncate">
-                  {song.subtitle} · {song.duration}
+                  {song.subtitle}
+                  {song.duration ? ` · ${song.duration}` : ''}
                 </p>
               </div>
 

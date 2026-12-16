@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   PackageOpen,
@@ -17,6 +17,8 @@ import {
   Music,
   Gift,
   ArrowLeft,
+  Pause,
+  Play,
 } from 'lucide-react';
 import { FestiveCard, RawCardManifest, RARITY_CONFIG } from './types';
 import { buildBalancedPacks, enrichCards } from './utils/cardData';
@@ -31,6 +33,7 @@ import { GuideBanner } from './components/GuideBanner';
 import { ChristmasSlot } from './components/ChristmasSlot';
 import { SongRewardModal } from './components/SongRewardModal';
 import { SongsJukebox } from './components/SongsJukebox';
+import { RadioPlayer } from './components/RadioPlayer';
 
 type View = 'home' | 'packs' | 'slot' | 'album' | 'songs';
 type AlbumFilter = 'all' | 'legendary' | 'favorites';
@@ -48,6 +51,7 @@ interface SavedState {
 
 export function App() {
   const [cards, setCards] = useState<FestiveCard[]>([]);
+  const [songs, setSongs] = useState<ChristmasSong[]>(CHRISTMAS_SONGS);
   const [loading, setLoading] = useState(true);
 
   const [packs, setPacks] = useState<string[][]>([]);
@@ -60,6 +64,12 @@ export function App() {
   const [view, setView] = useState<View>('home');
   const [albumFilter, setAlbumFilter] = useState<AlbumFilter>('all');
   const [soundOn, setSoundOn] = useState(true);
+
+  // Persistent background Radio Natale player state
+  const radioAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [radioIndex, setRadioIndex] = useState(0);
+  const [radioPlaying, setRadioPlaying] = useState(false);
+  const [radioShuffle, setRadioShuffle] = useState(true);
 
   // Active pack-opening reveal state
   const [isRipping, setIsRipping] = useState(false);
@@ -77,15 +87,21 @@ export function App() {
   } | null>(null);
 
   useEffect(() => {
-    fetch('./cards_manifest.json')
-      .then((r) => r.json())
-      .then((raw: RawCardManifest[]) => {
-        const enriched = enrichCards(raw);
+    Promise.all([
+      fetch('./cards_manifest.json').then((r) => r.json()),
+      fetch('./songs_manifest.json')
+        .then((r) => (r.ok ? r.json() : CHRISTMAS_SONGS))
+        .catch(() => CHRISTMAS_SONGS),
+    ])
+      .then(([rawCards, rawSongs]: [RawCardManifest[], ChristmasSong[]]) => {
+        const enriched = enrichCards(rawCards);
         setCards(enriched);
+        if (Array.isArray(rawSongs) && rawSongs.length > 0) {
+          setSongs(rawSongs);
+        }
 
         const validIds = new Set(enriched.map((c) => c.id));
         try {
-          // Support migrating v1 progress seamlessly if present
           const savedRaw =
             localStorage.getItem(STORAGE_KEY) ||
             localStorage.getItem('samsonite_natale_2026_v1');
@@ -141,9 +157,61 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [view, showPackSummary]);
 
+  // Background Radio Audio Engine
+  const pickNextRadioIndex = (cur: number, shuffle: boolean, total: number) => {
+    if (total <= 1) return 0;
+    if (!shuffle) return (cur + 1) % total;
+    let next = Math.floor(Math.random() * total);
+    if (next === cur) next = (cur + 1) % total;
+    return next;
+  };
+
+  useEffect(() => {
+    const audio = radioAudioRef.current;
+    if (!audio || songs.length === 0) return;
+    const track = songs[radioIndex % songs.length];
+    if (!track) return;
+    const targetSrc = `./${track.file}`;
+    if (audio.getAttribute('data-track-id') !== track.id) {
+      audio.src = targetSrc;
+      audio.setAttribute('data-track-id', track.id);
+    }
+    if (radioPlaying) {
+      audio.play().catch(() => setRadioPlaying(false));
+    } else {
+      audio.pause();
+    }
+  }, [radioIndex, radioPlaying, songs]);
+
+  const handleToggleRadio = () => {
+    if (songs.length === 0) return;
+    setRadioPlaying((p) => !p);
+  };
+
+  const handleRadioNext = () => {
+    festiveAudio.playTap();
+    setRadioIndex((cur) => pickNextRadioIndex(cur, radioShuffle, songs.length));
+    setRadioPlaying(true);
+  };
+
+  const handleRadioPrev = () => {
+    festiveAudio.playTap();
+    setRadioIndex((cur) => (cur - 1 + songs.length) % songs.length);
+    setRadioPlaying(true);
+  };
+
+  const pauseRadioForPreview = () => {
+    if (radioPlaying) setRadioPlaying(false);
+  };
+
   const cardMap = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const unlockedSet = useMemo(() => new Set(unlockedIds), [unlockedIds]);
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+  const validSongIds = useMemo(() => new Set(songs.map((s) => s.id)), [songs]);
+  const unlockedValidSongsCount = useMemo(
+    () => unlockedSongIds.filter((id) => validSongIds.has(id)).length,
+    [unlockedSongIds, validSongIds]
+  );
 
   const packsRemaining = Math.max(0, packs.length - openedPackCount);
   const nextPackSize = packs[openedPackCount]?.length ?? 6;
@@ -178,17 +246,16 @@ export function App() {
     });
   };
 
-  /** Unlocks the next locked Christmas song (or picks a festive one if all 6 are already unlocked) */
   const grantChristmasSongReward = (source: 'pack' | 'slot', winningCard?: FestiveCard | null) => {
-    const lockedSong = CHRISTMAS_SONGS.find((s) => !unlockedSongIds.includes(s.id));
+    if (songs.length === 0) return;
+    const lockedPool = songs.filter((s) => !unlockedSongIds.includes(s.id));
     const chosen =
-      lockedSong ||
-      CHRISTMAS_SONGS[Math.floor(Math.random() * CHRISTMAS_SONGS.length)];
+      lockedPool.length > 0
+        ? lockedPool[Math.floor(Math.random() * lockedPool.length)]
+        : songs[Math.floor(Math.random() * songs.length)];
 
-    if (lockedSong) {
-      setUnlockedSongIds((prev) =>
-        prev.includes(lockedSong.id) ? prev : [...prev, lockedSong.id]
-      );
+    if (!unlockedSongIds.includes(chosen.id)) {
+      setUnlockedSongIds((prev) => (prev.includes(chosen.id) ? prev : [...prev, chosen.id]));
     }
     festiveAudio.playGiftUnlock();
     fireHolidayConfetti(true);
@@ -226,7 +293,6 @@ export function App() {
     const nextIdx = revealIndex + 1;
     if (nextIdx >= activePackCards.length) {
       setShowPackSummary(true);
-      // Completed scrolling through every photo in this pack -> Unlock Christmas Song Surprise!
       if (!packRewardClaimed) {
         setPackRewardClaimed(true);
         grantChristmasSongReward('pack');
@@ -285,7 +351,6 @@ export function App() {
     ? unlockedCardsOrdered.findIndex((c) => c.id === selectedCard.id)
     : -1;
 
-  // Hide bottom nav during focused pack reveal so photos dominate iPhone!
   const hideBottomNav = Boolean(view === 'packs' && activePackCards && !showPackSummary);
 
   if (loading) {
@@ -302,6 +367,13 @@ export function App() {
   return (
     <div className={`min-h-screen festive-bg relative flex flex-col ${hideBottomNav ? 'pb-5' : 'pb-20 sm:pb-10'}`}>
       <Snowfall />
+
+      {/* Persistent Background Radio Audio Element */}
+      <audio
+        ref={radioAudioRef}
+        preload="none"
+        onEnded={() => setRadioIndex((cur) => pickNextRadioIndex(cur, radioShuffle, songs.length))}
+      />
 
       {/* Slim Sticky Header */}
       <header className="sticky top-0 z-30 backdrop-blur-md bg-[#16060b]/82 border-b border-amber-200/10">
@@ -358,50 +430,89 @@ export function App() {
               onClick={() => navigateTo('songs')}
               icon={<Music className="w-4 h-4" />}
               label="Brani"
-              badge={`${unlockedSongIds.length}/${CHRISTMAS_SONGS.length}`}
+              badge={`${unlockedValidSongsCount}/${songs.length}`}
             />
           </nav>
 
-          {/* Right: Sound Toggle */}
-          <button
-            type="button"
-            onClick={() => {
-              const next = !soundOn;
-              setSoundOn(next);
-              festiveAudio.enabled = next;
-              if (next) festiveAudio.playSleighJingle(0.11);
-            }}
-            aria-label={soundOn ? 'Disattiva suoni' : 'Attiva suoni'}
-            className="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/15 flex items-center justify-center text-amber-200 transition-colors"
-          >
-            {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 opacity-60" />}
-          </button>
+          {/* Right: Mini Radio Pill (when away from home) + SFX Toggle */}
+          <div className="flex items-center gap-1.5">
+            {view !== 'home' && songs.length > 0 && (
+              <button
+                type="button"
+                onClick={handleToggleRadio}
+                aria-label={radioPlaying ? 'Pausa musica natalizia' : 'Avvia musica natalizia'}
+                className={`inline-flex items-center gap-1 px-2.5 h-8 rounded-full border text-[11px] font-bold transition-all ${
+                  radioPlaying
+                    ? 'bg-amber-300/20 border-amber-300/55 text-amber-200'
+                    : 'bg-white/[0.07] border-white/15 text-amber-100/75'
+                }`}
+              >
+                {radioPlaying ? (
+                  <Pause className="w-3 h-3 fill-current" />
+                ) : (
+                  <Play className="w-3 h-3 fill-current" />
+                )}
+                <span className="hidden xs:inline">Radio</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                const next = !soundOn;
+                setSoundOn(next);
+                festiveAudio.enabled = next;
+                if (next) festiveAudio.playSleighJingle(0.11);
+              }}
+              aria-label={soundOn ? 'Disattiva effetti sonori' : 'Attiva effetti sonori'}
+              className="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/15 flex items-center justify-center text-amber-200 transition-colors"
+            >
+              {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 opacity-60" />}
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Main Content Stage */}
-      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pt-3.5 sm:pt-6">
+      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pt-3 sm:pt-6">
         {/* ================= VIEW 0: FESTIVE GAME SELECTOR HUB ================= */}
         {view === 'home' && (
           <section className="max-w-2xl mx-auto flex flex-col items-center">
-            <div className="text-center mb-4 sm:mb-6">
-              <div className="pt-2">
+            <div className="text-center mb-3.5 sm:mb-5">
+              <div className="pt-1.5">
                 <FestiveLogo size="lg" showSubtitle={true} />
               </div>
-              <div className="mt-3">
+              <div className="mt-2.5">
                 <GuideBanner
                   text={
-                    unlockedSongIds.length === 0
-                      ? 'Scegli un gioco e vinci i Brani di Natale regalo! 🎵'
-                      : `Brani sbloccati: ${unlockedSongIds.length}/${CHRISTMAS_SONGS.length} — continua a giocare! 🎁`
+                    unlockedValidSongsCount === 0
+                      ? 'Accendi la Radio Natale e scegli un gioco! 🎄'
+                      : `Brani vinti: ${unlockedValidSongsCount}/${songs.length} — continua a giocare! 🎁`
                   }
-                  highlight={unlockedSongIds.length === 0}
+                  highlight={unlockedValidSongsCount === 0}
                 />
               </div>
             </div>
 
+            {/* Radio Natale Player directly on the Game Hub! */}
+            <div className="w-full mb-3.5">
+              <RadioPlayer
+                songs={songs}
+                currentIndex={radioIndex % Math.max(1, songs.length)}
+                isPlaying={radioPlaying}
+                shuffleMode={radioShuffle}
+                onTogglePlay={handleToggleRadio}
+                onPrev={handleRadioPrev}
+                onNext={handleRadioNext}
+                onToggleShuffle={() => {
+                  festiveAudio.playTap();
+                  setRadioShuffle((s) => !s);
+                }}
+              />
+            </div>
+
             {/* 2 Big Irresistible Christmas Game Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
               {/* Game 1: Figurine Live Booster Packs */}
               <button
                 type="button"
@@ -409,11 +520,11 @@ export function App() {
                   festiveAudio.playSleighJingle(0.1);
                   navigateTo('packs');
                 }}
-                className="group relative overflow-hidden rounded-[26px] p-5 text-left border-2 border-amber-300/50 bg-gradient-to-br from-[#781026] via-[#410715] to-[#1a050b] shadow-[0_18px_42px_rgba(0,0,0,0.6)] hover:border-amber-200 active:scale-[0.985] transition-all"
+                className="group relative overflow-hidden rounded-[24px] p-4 sm:p-5 text-left border-2 border-amber-300/50 bg-gradient-to-br from-[#781026] via-[#410715] to-[#1a050b] shadow-[0_16px_38px_rgba(0,0,0,0.6)] hover:border-amber-200 active:scale-[0.985] transition-all"
               >
                 <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-amber-300/15 blur-2xl pointer-events-none" />
                 <div className="flex items-start justify-between gap-2">
-                  <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-[#26070f] text-2xl shadow-lg group-hover:scale-105 transition-transform">
+                  <span className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-[#26070f] text-xl shadow-lg group-hover:scale-105 transition-transform">
                     📦
                   </span>
                   <span className="px-2.5 py-1 rounded-full bg-black/40 border border-amber-300/35 text-[10px] font-extrabold text-amber-200">
@@ -421,14 +532,14 @@ export function App() {
                   </span>
                 </div>
 
-                <h2 className="mt-3.5 font-display text-xl font-bold gold-text">
+                <h2 className="mt-3 font-display text-lg sm:text-xl font-bold gold-text">
                   Bustine di Figurine Live
                 </h2>
                 <p className="mt-1 text-xs text-amber-100/80 leading-relaxed">
-                  Strappa le bustine, scopri tutte le <strong>89 figurine vive</strong> stile Harry Potter e completa ogni pacchetto per sbloccare una <strong>Canzone di Natale</strong>!
+                  Scopri tutte le <strong>89 figurine vive</strong> stile Harry Potter e completa ogni pacchetto per vincere un <strong>brano di Natale</strong>!
                 </p>
 
-                <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 group-hover:translate-x-1 transition-transform">
+                <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 group-hover:translate-x-1 transition-transform">
                   <span>Gioca alle Bustine</span>
                   <ChevronRight className="w-4 h-4" />
                 </div>
@@ -441,11 +552,11 @@ export function App() {
                   festiveAudio.playSleighJingle(0.1);
                   navigateTo('slot');
                 }}
-                className="group relative overflow-hidden rounded-[26px] p-5 text-left border-2 border-emerald-400/45 bg-gradient-to-br from-[#0e4230] via-[#09271d] to-[#190910] shadow-[0_18px_42px_rgba(0,0,0,0.6)] hover:border-amber-200 active:scale-[0.985] transition-all"
+                className="group relative overflow-hidden rounded-[24px] p-4 sm:p-5 text-left border-2 border-emerald-400/45 bg-gradient-to-br from-[#0e4230] via-[#09271d] to-[#190910] shadow-[0_16px_38px_rgba(0,0,0,0.6)] hover:border-amber-200 active:scale-[0.985] transition-all"
               >
                 <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-emerald-300/15 blur-2xl pointer-events-none" />
                 <div className="flex items-start justify-between gap-2">
-                  <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-400 to-red-600 text-white text-2xl shadow-lg group-hover:scale-105 transition-transform border border-amber-200/50">
+                  <span className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-400 to-red-600 text-white text-xl shadow-lg group-hover:scale-105 transition-transform border border-amber-200/50">
                     🎰
                   </span>
                   <span className="px-2.5 py-1 rounded-full bg-black/40 border border-emerald-300/35 text-[10px] font-extrabold text-emerald-200">
@@ -453,14 +564,14 @@ export function App() {
                   </span>
                 </div>
 
-                <h2 className="mt-3.5 font-display text-xl font-bold gold-text">
+                <h2 className="mt-3 font-display text-lg sm:text-xl font-bold gold-text">
                   Slot di Natale Samsonite
                 </h2>
                 <p className="mt-1 text-xs text-amber-100/80 leading-relaxed">
-                  Tira la leva meccanica! Fai uscire <strong>3 foto uguali</strong> della serata per far partire la magia natalizia e scaricare un <strong>brano di Natale regalo</strong>!
+                  Tira la leva! Fai uscire <strong>3 foto uguali</strong> della serata per la magia natalizia e scaricare un <strong>brano di Natale regalo</strong>!
                 </p>
 
-                <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 group-hover:translate-x-1 transition-transform">
+                <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 group-hover:translate-x-1 transition-transform">
                   <span>Tira la Leva!</span>
                   <ChevronRight className="w-4 h-4" />
                 </div>
@@ -468,15 +579,15 @@ export function App() {
             </div>
 
             {/* Compact Quick-Access Strip for Album & Songs */}
-            <div className="mt-4 grid grid-cols-2 gap-2.5 w-full">
+            <div className="mt-3 grid grid-cols-2 gap-2.5 w-full">
               <button
                 type="button"
                 onClick={() => navigateTo('album')}
-                className="rounded-2xl px-4 py-3 bg-white/[0.05] hover:bg-white/[0.09] border border-white/15 flex items-center justify-between text-left"
+                className="rounded-2xl px-3.5 py-2.5 bg-white/[0.05] hover:bg-white/[0.09] border border-white/15 flex items-center justify-between text-left"
               >
                 <div>
                   <p className="text-xs font-extrabold text-amber-100">📖 Album Foto</p>
-                  <p className="text-[10px] text-amber-200/65">{unlockedIds.length} di {cards.length} sbloccate</p>
+                  <p className="text-[10px] text-amber-200/65">{unlockedIds.length}/{cards.length} sbloccate</p>
                 </div>
                 <ChevronRight className="w-4 h-4 text-amber-200/60" />
               </button>
@@ -484,11 +595,11 @@ export function App() {
               <button
                 type="button"
                 onClick={() => navigateTo('songs')}
-                className="rounded-2xl px-4 py-3 bg-white/[0.05] hover:bg-white/[0.09] border border-white/15 flex items-center justify-between text-left"
+                className="rounded-2xl px-3.5 py-2.5 bg-white/[0.05] hover:bg-white/[0.09] border border-white/15 flex items-center justify-between text-left"
               >
                 <div>
                   <p className="text-xs font-extrabold text-amber-100">🎵 Brani Regalo</p>
-                  <p className="text-[10px] text-amber-200/65">{unlockedSongIds.length} di {CHRISTMAS_SONGS.length} pronti (.mp3)</p>
+                  <p className="text-[10px] text-amber-200/65">{unlockedValidSongsCount}/{songs.length} pronti (.mp3)</p>
                 </div>
                 <Gift className="w-4 h-4 text-amber-300/80" />
               </button>
@@ -499,7 +610,6 @@ export function App() {
         {/* ================= VIEW 1: BOOSTER PACK OPENER ================= */}
         {view === 'packs' && (
           <section className="flex flex-col items-center">
-            {/* Step-by-Step Guide & Compact Progress when idle */}
             {!activePackCards && (
               <div className="w-full max-w-xs flex flex-col items-center mb-3.5 sm:mb-5 gap-2.5">
                 <GuideBanner
@@ -527,7 +637,6 @@ export function App() {
               </div>
             )}
 
-            {/* State A: Active Pack Reveal */}
             {activePackCards ? (
               showPackSummary ? (
                 <div className="w-full max-w-3xl flex flex-col items-center animate-card-pop">
@@ -567,9 +676,7 @@ export function App() {
                   </div>
                 </div>
               ) : (
-                /* Focused Full-Art Card Reveal + Step-by-Step Mission Guide */
                 <div className="flex flex-col items-center w-full max-w-md">
-                  {/* Slim Guide Pill telling user to scroll all photos for the surprise! */}
                   <div className="mb-2">
                     <GuideBanner
                       text={
@@ -582,7 +689,6 @@ export function App() {
                     />
                   </div>
 
-                  {/* Minimal Dots & Grid Shortcut */}
                   <div className="flex items-center justify-between w-full max-w-[360px] mb-2 px-1">
                     <div className="flex items-center gap-1.5">
                       {activePackCards.map((c, idx) => (
@@ -618,7 +724,6 @@ export function App() {
                     </button>
                   </div>
 
-                  {/* Huge Full-Art Live Card */}
                   {activePackCards[revealIndex] && (
                     <div key={activePackCards[revealIndex].id} className="animate-card-pop">
                       <HoloCard
@@ -637,7 +742,6 @@ export function App() {
                     </div>
                   )}
 
-                  {/* Minimal Single Action Row below Card */}
                   <div className="mt-3 flex items-center gap-2.5">
                     <button
                       type="button"
@@ -713,8 +817,8 @@ export function App() {
             <ChristmasSlot
               cards={cards}
               jackpotsWon={jackpotsWon}
-              songsUnlockedCount={unlockedSongIds.length}
-              totalSongs={CHRISTMAS_SONGS.length}
+              songsUnlockedCount={unlockedValidSongsCount}
+              totalSongs={songs.length}
               onJackpot={handleSlotJackpot}
               onOpenCard={(card) => {
                 festiveAudio.playTap();
@@ -835,14 +939,16 @@ export function App() {
         {view === 'songs' && (
           <section>
             <SongsJukebox
+              songs={songs}
               unlockedSongIds={unlockedSongIds}
               onGoPlay={() => navigateTo('home')}
+              onStartPreview={pauseRadioForPreview}
             />
           </section>
         )}
       </main>
 
-      {/* Slim Floating Bottom Navigation (4 crisp tabs, hidden during pack card reveal) */}
+      {/* Slim Floating Bottom Navigation */}
       {!hideBottomNav && (
         <nav className="sm:hidden fixed bottom-2.5 inset-x-3 z-40 rounded-full bg-[#1a070e]/92 backdrop-blur-xl border border-amber-200/25 shadow-[0_10px_30px_rgba(0,0,0,0.75)] p-1 grid grid-cols-4 gap-1">
           <MobileTabBtn
@@ -867,7 +973,7 @@ export function App() {
             active={view === 'songs'}
             onClick={() => navigateTo('songs')}
             icon={<Music className="w-4 h-4" />}
-            label={`Brani ${unlockedSongIds.length}/${CHRISTMAS_SONGS.length}`}
+            label={`Brani ${unlockedValidSongsCount}/${songs.length}`}
           />
         </nav>
       )}
@@ -904,6 +1010,7 @@ export function App() {
           song={rewardPopup.song}
           source={rewardPopup.source}
           winningCard={rewardPopup.winningCard}
+          onStartPreview={pauseRadioForPreview}
           onClose={() => setRewardPopup(null)}
         />
       )}

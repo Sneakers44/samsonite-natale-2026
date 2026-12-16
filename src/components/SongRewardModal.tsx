@@ -8,6 +8,7 @@ interface SongRewardModalProps {
   song: ChristmasSong;
   source: 'pack' | 'slot';
   winningCard?: FestiveCard | null;
+  onStartPreview?: () => void;
   onClose: () => void;
 }
 
@@ -15,6 +16,7 @@ export const SongRewardModal: React.FC<SongRewardModalProps> = ({
   song,
   source,
   winningCard,
+  onStartPreview,
   onClose,
 }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -38,6 +40,7 @@ export const SongRewardModal: React.FC<SongRewardModalProps> = ({
       audio.pause();
       setIsPlaying(false);
     } else {
+      onStartPreview?.();
       audio.play().then(() => setIsPlaying(true)).catch(() => {});
     }
   };
