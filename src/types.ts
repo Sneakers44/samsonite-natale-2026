@@ -62,7 +62,7 @@ export const RARITY_CONFIG: Record<Rarity, RarityConfig> = {
     stars: 3,
   },
   legendary: {
-    label: 'Leggendaria LIVE',
+    label: 'Leggendaria',
     italianName: 'Magia di Natale',
     badgeClass: 'bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-400 text-[#2b0910] font-extrabold shadow-[0_0_16px_rgba(255,219,112,0.75)]',
     frameClass: 'frame-legendary',
