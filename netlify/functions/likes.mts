@@ -4,6 +4,27 @@ import { getStore } from "@netlify/blobs";
 const STORE_NAME = "natale2026-likes";
 const ID_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
 
+const ALLOWED_ORIGINS = new Set([
+  "https://sneakers44.github.io",
+  "https://samsonite-natale-2026.netlify.app",
+  "http://localhost:5173",
+]);
+
+function buildHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get("origin") || "";
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    "cache-control": "no-store",
+    vary: "Origin",
+  };
+  if (ALLOWED_ORIGINS.has(origin)) {
+    headers["access-control-allow-origin"] = origin;
+    headers["access-control-allow-methods"] = "GET, POST, OPTIONS";
+    headers["access-control-allow-headers"] = "content-type";
+  }
+  return headers;
+}
+
 async function collectTallies(voterId?: string | null) {
   const store = getStore({ name: STORE_NAME, consistency: "strong" });
   const counts: Record<string, number> = {};
@@ -12,7 +33,6 @@ async function collectTallies(voterId?: string | null) {
 
   for await (const page of store.list({ prefix: "votes/", paginate: true })) {
     for (const blob of page.blobs) {
-      // Key format: votes/<cardId>/<voterId>
       const parts = blob.key.split("/");
       if (parts.length !== 3) continue;
       const [, cardId, vId] = parts;
@@ -28,10 +48,11 @@ async function collectTallies(voterId?: string | null) {
 }
 
 export default async (req: Request, _context: Context) => {
-  const headers = {
-    "content-type": "application/json",
-    "cache-control": "no-store",
-  };
+  const headers = buildHeaders(req);
+
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers });
+  }
 
   try {
     if (req.method === "GET") {
@@ -90,5 +111,5 @@ export default async (req: Request, _context: Context) => {
 
 export const config: Config = {
   path: "/api/likes",
-  method: ["GET", "POST"],
+  method: ["GET", "POST", "OPTIONS"],
 };

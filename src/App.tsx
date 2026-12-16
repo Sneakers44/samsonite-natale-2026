@@ -37,6 +37,10 @@ type AlbumFilter = 'all' | 'legendary' | 'favorites';
 const STORAGE_KEY = 'samsonite_natale_2026_v3';
 const VOTER_ID_KEY = 'samsonite_natale_2026_voter_id';
 const GUIDE_SEEN_KEY = 'samsonite_natale_2026_guide_seen';
+const LIKES_API_URL =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('netlify.app')
+    ? '/api/likes'
+    : 'https://samsonite-natale-2026.netlify.app/api/likes';
 
 interface SavedState {
   packs: string[][];
@@ -104,7 +108,7 @@ export function App() {
   const fetchSharedLikes = useCallback(async () => {
     setIsSyncingLikes(true);
     try {
-      const res = await fetch(`/api/likes?voterId=${encodeURIComponent(voterId)}`, {
+      const res = await fetch(`${LIKES_API_URL}?voterId=${encodeURIComponent(voterId)}`, {
         cache: 'no-store',
       });
       if (!res.ok) return;
@@ -253,7 +257,7 @@ export function App() {
     setTotalVotes((prev) => Math.max(0, prev + (adding ? 1 : -1)));
 
     // Sync atomically to shared Netlify Blobs API
-    fetch('/api/likes', {
+    fetch(LIKES_API_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ cardId: id, voterId, liked: adding }),

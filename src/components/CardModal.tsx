@@ -169,9 +169,9 @@ export const CardModal: React.FC<CardModalProps> = ({
         )}
       </div>
 
-      {/* Single Compact Bottom Action Row (cleared above bottom-right badge) */}
+      {/* Single Compact Bottom Action Row */}
       <div
-        className="w-full max-w-md flex items-center justify-center gap-2 shrink-0 pb-12 sm:pb-2"
+        className="w-full max-w-md flex items-center justify-center gap-2 shrink-0 pb-2"
         onClick={(e) => e.stopPropagation()}
       >
         <button
