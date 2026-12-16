@@ -37,12 +37,19 @@ export const SurpriseModal: React.FC<SurpriseModalProps> = ({
   const [awardIdx, setAwardIdx] = useState(rewardNumber % AWARD_PRESETS.length);
   const [postcardUrl, setPostcardUrl] = useState<string | null>(null);
   const [photoboothUrl, setPhotoboothUrl] = useState<string | null>(null);
+  const [postcardFile, setPostcardFile] = useState<File | null>(null);
+  const [photoboothFile, setPhotoboothFile] = useState<File | null>(null);
   const [rendering, setRendering] = useState(true);
   const [canNativeShare, setCanNativeShare] = useState(false);
 
-  useEffect(() => {
-    setCanNativeShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function');
-  }, []);
+  const dataUrlToFile = (dataUrl: string, name: string): File => {
+    const [meta, b64] = dataUrl.split(',');
+    const mime = meta.match(/:(.*?);/)?.[1] || 'image/png';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new File([bytes], name, { type: mime });
+  };
 
   // Render Cartolina when award changes
   useEffect(() => {
@@ -52,6 +59,11 @@ export const SurpriseModal: React.FC<SurpriseModalProps> = ({
       .then((url) => {
         if (!cancelled) {
           setPostcardUrl(url);
+          const f = dataUrlToFile(url, `Samsonite_Cartolina_Natale2026_${featuredCard.id}.png`);
+          setPostcardFile(f);
+          if (typeof navigator !== 'undefined' && navigator.canShare?.({ files: [f] })) {
+            setCanNativeShare(true);
+          }
           setRendering(false);
         }
       })
@@ -68,15 +80,23 @@ export const SurpriseModal: React.FC<SurpriseModalProps> = ({
     let cancelled = false;
     generatePhotoboothStrip(stripCards)
       .then((url) => {
-        if (!cancelled) setPhotoboothUrl(url);
+        if (!cancelled) {
+          setPhotoboothUrl(url);
+          const f = dataUrlToFile(url, `Samsonite_Photobooth_Natale2026_${featuredCard.id}.png`);
+          setPhotoboothFile(f);
+          if (typeof navigator !== 'undefined' && navigator.canShare?.({ files: [f] })) {
+            setCanNativeShare(true);
+          }
+        }
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [stripCards]);
+  }, [stripCards, featuredCard.id]);
 
   const activeDataUrl = mode === 'postcard' ? postcardUrl : photoboothUrl;
+  const activeFile = mode === 'postcard' ? postcardFile : photoboothFile;
   const fileName =
     mode === 'postcard'
       ? `Samsonite_Cartolina_Natale2026_${featuredCard.id}.png`
@@ -94,22 +114,18 @@ export const SurpriseModal: React.FC<SurpriseModalProps> = ({
   };
 
   const handleShare = async () => {
-    if (!activeDataUrl) return;
+    if (!activeFile) return handleDownload();
     festiveAudio.playSleighJingle(0.11);
     try {
-      const res = await fetch(activeDataUrl);
-      const blob = await res.blob();
-      const file = new File([blob], fileName, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      if (navigator.canShare?.({ files: [activeFile] })) {
         await navigator.share({
-          files: [file],
+          files: [activeFile],
           title: 'Samsonite Natale 2026 🎄',
-          text: 'Guarda la mia cartolina dalla Cena di Natale Samsonite 2026! 🎄✨',
         });
         return;
       }
-    } catch {
-      // User cancelled or share unsupported -> fall back to download
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
     }
     handleDownload();
   };
@@ -223,7 +239,7 @@ export const SurpriseModal: React.FC<SurpriseModalProps> = ({
             className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-full bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-400 text-[#26070f] font-extrabold text-xs sm:text-sm shadow-lg active:scale-95 transition-all disabled:opacity-50"
           >
             <Share2 className="w-4 h-4" />
-            Condividi / Salva
+            Salva in Foto / Condividi
           </button>
         )}
 
