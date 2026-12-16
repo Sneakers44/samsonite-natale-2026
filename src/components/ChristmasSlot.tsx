@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { Sparkles, Music } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { FestiveCard } from '../types';
 import { festiveAudio } from '../utils/sounds';
 import { GuideBanner } from './GuideBanner';
@@ -8,8 +8,6 @@ import { GuideBanner } from './GuideBanner';
 interface ChristmasSlotProps {
   cards: FestiveCard[];
   jackpotsWon: number;
-  songsUnlockedCount: number;
-  totalSongs: number;
   onJackpot: (winningCard: FestiveCard) => void;
   onOpenCard: (card: FestiveCard) => void;
 }
@@ -17,12 +15,9 @@ interface ChristmasSlotProps {
 export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
   cards,
   jackpotsWon,
-  songsUnlockedCount,
-  totalSongs,
   onJackpot,
   onOpenCard,
 }) => {
-  // Curated pool of 10 distinct high-quality cards (preferring distinct photos) so 3-of-a-kind hits often!
   const reelPool = useMemo(() => {
     const seenSources = new Set<string>();
     const ranked = [...cards].sort((a, b) => b.qualityScore - a.qualityScore);
@@ -43,7 +38,7 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
   const [leverPulled, setLeverPulled] = useState(false);
   const [spinCount, setSpinCount] = useState(0);
   const [statusMsg, setStatusMsg] = useState<string>(
-    'Tira la leva! Con 3 foto uguali sblocchi una canzone di Natale 🎵'
+    'Tira la leva! Con 3 foto uguali crei Cartolina o Photobooth HD! 🎁'
   );
   const [isJackpotFlash, setIsJackpotFlash] = useState(false);
   const [suspenseReel3, setSuspenseReel3] = useState(false);
@@ -82,8 +77,6 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
 
     window.setTimeout(() => setLeverPulled(false), 380);
 
-    // Decide outcome with generous party-game odds:
-    // Guaranteed Jackpot on spin #2 (if none won yet) or ~38% chance every spin!
     const poolLen = reelPool.length;
     const forceFirstWin = jackpotsWon === 0 && nextSpinNumber >= 2;
     const roll = Math.random();
@@ -104,8 +97,8 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
 
     setSpinningReels([true, true, true]);
 
-    // Rapid reel animation + crisp audio ticks
     let tickStep = 0;
+    const spinningFlags: [boolean, boolean, boolean] = [true, true, true];
     const iv = window.setInterval(() => {
       tickStep++;
       setReelIndices((prev) => [
@@ -117,10 +110,8 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
         festiveAudio.playReelTick(tickStep % 4);
       }
     }, 68);
-    const spinningFlags: [boolean, boolean, boolean] = [true, true, true];
     timersRef.current.push(iv);
 
-    // Stop Reel 1
     const t1 = window.setTimeout(() => {
       spinningFlags[0] = false;
       setSpinningReels([false, true, true]);
@@ -128,7 +119,6 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
       festiveAudio.playReelStop(0, false);
     }, 850);
 
-    // Stop Reel 2
     const t2 = window.setTimeout(() => {
       spinningFlags[1] = false;
       const twoMatch = targets[0] === targets[1];
@@ -141,7 +131,6 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
       }
     }, 1480);
 
-    // Stop Reel 3 (extra suspense if first two matched!)
     const stop3Delay = targets[0] === targets[1] ? 2350 : 1980;
     const t3 = window.setTimeout(() => {
       window.clearInterval(iv);
@@ -155,7 +144,7 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
         setIsJackpotFlash(true);
         festiveAudio.playChristmasJackpot();
         triggerJackpotConfetti();
-        setStatusMsg('🎉 JACKPOT DI NATALE! 3 foto uguali — sorpresa sbloccata!');
+        setStatusMsg('🎉 JACKPOT DI NATALE! 3 foto uguali!');
         const winner = reelPool[targets[0]];
         window.setTimeout(() => {
           onJackpot(winner);
@@ -172,7 +161,6 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
     timersRef.current.push(t1, t2, t3);
   };
 
-  // Drag-down lever touch/mouse support
   const onLeverDown = (clientY: number) => {
     if (isSpinning) return;
     leverStartYRef.current = clientY;
@@ -197,14 +185,12 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
 
   return (
     <div className="flex flex-col items-center w-full max-w-md mx-auto">
-      {/* Contextual 1-line Guide */}
       <div className="mb-3">
         <GuideBanner text={statusMsg} highlight={isJackpotFlash || suspenseReel3} />
       </div>
 
       {/* Christmas Slot Machine Cabinet + Interactive Mechanical Lever */}
       <div className="relative flex items-center justify-center w-full pl-1 pr-9 sm:pr-11">
-        {/* Main Velvet & Gold Arcade Frame */}
         <div
           className={`relative w-full rounded-[28px] p-3 sm:p-4 border-2 transition-all duration-300 ${
             isJackpotFlash
@@ -212,7 +198,7 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
               : 'border-amber-300/60 bg-gradient-to-b from-[#660d22] via-[#340611] to-[#1a0409] shadow-[0_20px_50px_rgba(0,0,0,0.7)]'
           }`}
         >
-          {/* Twinkling Christmas Marquee Bulbs along top */}
+          {/* Twinkling Christmas Marquee Bulbs */}
           <div className="flex items-center justify-between px-2 mb-2.5">
             {Array.from({ length: 9 }, (_, i) => (
               <span
@@ -229,7 +215,6 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
             ))}
           </div>
 
-          {/* Slot Title Plate */}
           <div className="text-center mb-3">
             <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-black/45 border border-amber-300/40">
               <Sparkles className="w-3 h-3 text-amber-300" />
@@ -242,7 +227,6 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
 
           {/* 3 Photo Reels Window */}
           <div className="relative rounded-2xl p-2 bg-[#0d0306] border-2 border-amber-300/45 shadow-[inset_0_8px_24px_rgba(0,0,0,0.85)]">
-            {/* Payline Golden Pointer Line */}
             <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] bg-gradient-to-r from-amber-300/60 via-transparent to-amber-300/60 z-20" />
 
             <div className="grid grid-cols-3 gap-2">
@@ -274,7 +258,6 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
                         draggable={false}
                       />
                     )}
-                    {/* Cylindrical glass sheen */}
                     <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/45 pointer-events-none" />
                   </button>
                 );
@@ -282,17 +265,14 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
             </div>
           </div>
 
-          {/* Compact Score Bar inside Cabinet */}
+          {/* Compact Score Bar */}
           <div className="mt-3 flex items-center justify-between px-1 text-[11px] font-bold text-amber-200/85">
-            <span>🏆 Jackpot: {jackpotsWon}</span>
-            <span className="inline-flex items-center gap-1">
-              <Music className="w-3.5 h-3.5 text-amber-300" />
-              Brani: {songsUnlockedCount}/{totalSongs}
-            </span>
+            <span>🏆 Jackpot vinti: {jackpotsWon}</span>
+            <span className="text-amber-200/65">Tocca una foto per vederla Live ✨</span>
           </div>
         </div>
 
-        {/* Interactive Pullable Red-and-Gold Christmas Lever on the Right! */}
+        {/* Pullable Mechanical Lever */}
         <div
           onMouseDown={(e) => onLeverDown(e.clientY)}
           onMouseMove={(e) => onLeverMove(e.clientY)}
@@ -305,10 +285,7 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
           title="Tira la leva verso il basso!"
           className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-44 flex flex-col items-center justify-center cursor-grab active:cursor-grabbing select-none z-20"
         >
-          {/* Side Pivot Mount */}
           <div className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-10 rounded-r-lg bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 border border-amber-200/60 shadow" />
-
-          {/* Metallic Lever Arm */}
           <div
             style={{
               transform: leverPulled
@@ -317,17 +294,14 @@ export const ChristmasSlot: React.FC<ChristmasSlotProps> = ({
             }}
             className="relative flex flex-col items-center transition-transform duration-200"
           >
-            {/* Glowing Red Christmas Bauble Knob */}
             <div className="w-9 h-9 rounded-full bg-gradient-to-br from-rose-400 via-red-600 to-rose-950 border-2 border-amber-200/80 shadow-[0_6px_18px_rgba(225,29,72,0.65)] flex items-center justify-center">
               <span className="w-2.5 h-2.5 rounded-full bg-white/55 -translate-x-1 -translate-y-1" />
             </div>
-            {/* Gold Shaft */}
             <div className="w-2.5 h-20 rounded-b-full bg-gradient-to-r from-amber-200 via-amber-400 to-amber-700 shadow" />
           </div>
         </div>
       </div>
 
-      {/* Big Tactile Spin Button below the Slot */}
       <button
         type="button"
         onClick={handleSpin}

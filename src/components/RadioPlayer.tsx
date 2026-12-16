@@ -1,108 +1,134 @@
 import React from 'react';
-import { Pause, Play, Shuffle, SkipBack, SkipForward } from 'lucide-react';
-import { ChristmasSong } from '../utils/songs';
+import { Loader2, Pause, Play, Radio } from 'lucide-react';
+import { festiveAudio } from '../utils/sounds';
+
+export interface RadioStation {
+  id: string;
+  name: string;
+  shortName: string;
+  emoji: string;
+  desc: string;
+  streamUrl: string;
+}
+
+export const CHRISTMAS_STATIONS: RadioStation[] = [
+  {
+    id: 'hits',
+    name: 'Hit di Natale',
+    shortName: 'Hit 🎄',
+    emoji: '🎄',
+    desc: 'I grandi successi di Natale in diretta',
+    streamUrl: 'https://christmasfm.cdnstream1.com/2547_128.mp3',
+  },
+  {
+    id: 'classics',
+    name: 'Classici d’Oro',
+    shortName: 'Classici 🥂',
+    emoji: '🥂',
+    desc: 'Sinatra, crooner & vintage natalizio',
+    streamUrl: 'https://christmasfm.cdnstream1.com/2550_128.mp3',
+  },
+  {
+    id: 'classical',
+    name: 'Atmosfera Elegante',
+    shortName: 'Elegante 🎻',
+    emoji: '🎻',
+    desc: 'Musica natalizia classica e soffusa',
+    streamUrl: 'https://christmasfm.cdnstream1.com/2549_128.mp3',
+  },
+];
 
 interface RadioPlayerProps {
-  songs: ChristmasSong[];
-  currentIndex: number;
+  stationIndex: number;
   isPlaying: boolean;
-  shuffleMode: boolean;
+  isBuffering: boolean;
+  errorMsg: string | null;
   onTogglePlay: () => void;
-  onPrev: () => void;
-  onNext: () => void;
-  onToggleShuffle: () => void;
+  onSelectStation: (index: number) => void;
 }
 
 /**
- * Sleek 1-row festive Radio Natale player for the Home Game Hub.
- * Music keeps playing in the background across all games & views!
+ * Audio-only Christmas Web Radio player on the Home Game Hub.
+ * Zero video — keeps playing seamlessly across all games & pages!
  */
 export const RadioPlayer: React.FC<RadioPlayerProps> = ({
-  songs,
-  currentIndex,
+  stationIndex,
   isPlaying,
-  shuffleMode,
+  isBuffering,
+  errorMsg,
   onTogglePlay,
-  onPrev,
-  onNext,
-  onToggleShuffle,
+  onSelectStation,
 }) => {
-  const current = songs[currentIndex];
-  if (!current) return null;
+  const station = CHRISTMAS_STATIONS[stationIndex] || CHRISTMAS_STATIONS[0];
 
   return (
     <div
-      className={`w-full rounded-2xl px-3 py-2.5 border backdrop-blur-md transition-all flex items-center gap-2.5 ${
+      className={`w-full rounded-2xl p-3 border backdrop-blur-md transition-all ${
         isPlaying
-          ? 'bg-gradient-to-r from-amber-500/20 via-rose-900/40 to-emerald-950/45 border-amber-300/60 shadow-[0_0_26px_rgba(251,191,36,0.22)]'
+          ? 'bg-gradient-to-r from-amber-500/20 via-rose-900/45 to-emerald-950/45 border-amber-300/60 shadow-[0_0_26px_rgba(251,191,36,0.22)]'
           : 'bg-white/[0.06] border-amber-200/25'
       }`}
     >
-      {/* Play / Pause Button */}
-      <button
-        type="button"
-        onClick={onTogglePlay}
-        aria-label={isPlaying ? 'Metti in pausa Radio Natale' : 'Avvia Radio Natale'}
-        className="shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-amber-300 via-yellow-200 to-amber-500 text-[#26070f] flex items-center justify-center shadow-[0_4px_14px_rgba(245,196,81,0.45)] active:scale-90 transition-transform"
-      >
-        {isPlaying ? (
-          <Pause className="w-4 h-4 fill-current" />
-        ) : (
-          <Play className="w-4 h-4 fill-current ml-0.5" />
-        )}
-      </button>
-
-      {/* Track Info + Animated Equalizer */}
-      <div className="min-w-0 flex-1 text-left">
-        <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-amber-300">
-          <span>📻 Radio Natale</span>
-          {isPlaying && (
-            <span className="inline-flex items-end gap-[2px] h-2.5" aria-hidden="true">
-              <span className="w-[2px] h-full bg-amber-300 rounded-full animate-bounce" style={{ animationDuration: '0.65s' }} />
-              <span className="w-[2px] h-1.5 bg-amber-200 rounded-full animate-bounce" style={{ animationDuration: '0.5s', animationDelay: '0.15s' }} />
-              <span className="w-[2px] h-2 bg-amber-300 rounded-full animate-bounce" style={{ animationDuration: '0.75s', animationDelay: '0.3s' }} />
-            </span>
+      {/* Top Compact Row: Play/Pause + Live Station Info */}
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onTogglePlay}
+          aria-label={isPlaying ? 'Metti in pausa Radio Natale' : 'Avvia Radio Natale'}
+          className="shrink-0 w-11 h-11 rounded-full bg-gradient-to-br from-amber-300 via-yellow-200 to-amber-500 text-[#26070f] flex items-center justify-center shadow-[0_4px_16px_rgba(245,196,81,0.45)] active:scale-90 transition-transform"
+        >
+          {isBuffering ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : isPlaying ? (
+            <Pause className="w-5 h-5 fill-current" />
+          ) : (
+            <Play className="w-5 h-5 fill-current ml-0.5" />
           )}
-          <span className="text-amber-100/50 font-semibold ml-auto hidden xs:inline">
-            {currentIndex + 1}/{songs.length}
-          </span>
+        </button>
+
+        <div className="min-w-0 flex-1 text-left">
+          <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.15em] text-amber-300">
+            <Radio className="w-3.5 h-3.5" />
+            <span>Radio Natale · Solo Audio</span>
+            {isPlaying && !isBuffering && (
+              <span className="inline-flex items-end gap-[2px] h-2.5 ml-1" aria-hidden="true">
+                <span className="w-[2px] h-full bg-amber-300 rounded-full animate-bounce" style={{ animationDuration: '0.6s' }} />
+                <span className="w-[2px] h-1.5 bg-amber-200 rounded-full animate-bounce" style={{ animationDuration: '0.48s', animationDelay: '0.15s' }} />
+                <span className="w-[2px] h-2 bg-amber-300 rounded-full animate-bounce" style={{ animationDuration: '0.72s', animationDelay: '0.3s' }} />
+              </span>
+            )}
+          </div>
+          <p className="text-xs sm:text-sm font-bold text-amber-50 truncate leading-tight mt-0.5">
+            {station.emoji} {station.name}
+          </p>
+          <p className="text-[10px] text-amber-100/65 truncate">
+            {errorMsg || (isBuffering ? 'Connessione alla radio...' : station.desc)}
+          </p>
         </div>
-        <p className="text-xs sm:text-sm font-bold text-amber-50 truncate leading-tight mt-0.5">
-          {current.emoji} {current.title}
-        </p>
-        <p className="text-[10px] text-amber-100/65 truncate">{current.subtitle}</p>
       </div>
 
-      {/* Compact Transport Controls */}
-      <div className="shrink-0 flex items-center gap-1">
-        <button
-          type="button"
-          onClick={onPrev}
-          aria-label="Brano precedente"
-          className="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/15 flex items-center justify-center text-amber-100 active:scale-90"
-        >
-          <SkipBack className="w-3.5 h-3.5 fill-current" />
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          aria-label="Brano successivo"
-          className="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/15 flex items-center justify-center text-amber-100 active:scale-90"
-        >
-          <SkipForward className="w-3.5 h-3.5 fill-current" />
-        </button>
-        <button
-          type="button"
-          onClick={onToggleShuffle}
-          aria-label="Riproduzione casuale"
-          className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-colors ${
-            shuffleMode
-              ? 'bg-amber-300/25 text-amber-200 border border-amber-300/50'
-              : 'bg-white/[0.06] text-amber-100/60 hover:text-amber-100'
-          }`}
-        >
-          <Shuffle className="w-3.5 h-3.5" />
-        </button>
+      {/* Slim 3-Channel Selector Pills */}
+      <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+        {CHRISTMAS_STATIONS.map((st, idx) => {
+          const active = idx === stationIndex;
+          return (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => {
+                festiveAudio.playTap();
+                onSelectStation(idx);
+              }}
+              className={`py-1.5 px-2 rounded-full text-[11px] font-bold transition-all truncate ${
+                active
+                  ? 'bg-amber-300 text-[#26070f] shadow'
+                  : 'bg-white/[0.06] text-amber-100/75 hover:bg-white/12'
+              }`}
+            >
+              {st.shortName}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

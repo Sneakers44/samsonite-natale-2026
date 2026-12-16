@@ -14,8 +14,6 @@ import {
   Trophy,
   Download,
   Gamepad2,
-  Music,
-  Gift,
   ArrowLeft,
   Pause,
   Play,
@@ -23,7 +21,6 @@ import {
 import { FestiveCard, RawCardManifest, RARITY_CONFIG } from './types';
 import { buildBalancedPacks, enrichCards } from './utils/cardData';
 import { festiveAudio } from './utils/sounds';
-import { CHRISTMAS_SONGS, ChristmasSong } from './utils/songs';
 import { Snowfall } from './components/Snowfall';
 import { FestiveLogo } from './components/FestiveLogo';
 import { BoosterPack } from './components/BoosterPack';
@@ -31,45 +28,44 @@ import { HoloCard } from './components/HoloCard';
 import { CardModal } from './components/CardModal';
 import { GuideBanner } from './components/GuideBanner';
 import { ChristmasSlot } from './components/ChristmasSlot';
-import { SongRewardModal } from './components/SongRewardModal';
-import { SongsJukebox } from './components/SongsJukebox';
-import { RadioPlayer } from './components/RadioPlayer';
+import { SurpriseModal } from './components/SurpriseModal';
+import { CHRISTMAS_STATIONS, RadioPlayer } from './components/RadioPlayer';
 
-type View = 'home' | 'packs' | 'slot' | 'album' | 'songs';
+type View = 'home' | 'packs' | 'slot' | 'album';
 type AlbumFilter = 'all' | 'legendary' | 'favorites';
 
-const STORAGE_KEY = 'samsonite_natale_2026_v2';
+const STORAGE_KEY = 'samsonite_natale_2026_v3';
 
 interface SavedState {
   packs: string[][];
   openedPackCount: number;
   unlockedIds: string[];
   favoriteIds: string[];
-  unlockedSongIds: string[];
   jackpotsWon: number;
+  rewardsCount: number;
 }
 
 export function App() {
   const [cards, setCards] = useState<FestiveCard[]>([]);
-  const [songs, setSongs] = useState<ChristmasSong[]>(CHRISTMAS_SONGS);
   const [loading, setLoading] = useState(true);
 
   const [packs, setPacks] = useState<string[][]>([]);
   const [openedPackCount, setOpenedPackCount] = useState(0);
   const [unlockedIds, setUnlockedIds] = useState<string[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
-  const [unlockedSongIds, setUnlockedSongIds] = useState<string[]>([]);
   const [jackpotsWon, setJackpotsWon] = useState(0);
+  const [rewardsCount, setRewardsCount] = useState(0);
 
   const [view, setView] = useState<View>('home');
   const [albumFilter, setAlbumFilter] = useState<AlbumFilter>('all');
   const [soundOn, setSoundOn] = useState(true);
 
-  // Persistent background Radio Natale player state
-  const radioAudioRef = useRef<HTMLAudioElement | null>(null);
-  const [radioIndex, setRadioIndex] = useState(0);
+  // Persistent background audio-only Christmas Web Radio
+  const radioRef = useRef<HTMLAudioElement | null>(null);
+  const [stationIdx, setStationIdx] = useState(0);
   const [radioPlaying, setRadioPlaying] = useState(false);
-  const [radioShuffle, setRadioShuffle] = useState(true);
+  const [radioBuffering, setRadioBuffering] = useState(false);
+  const [radioError, setRadioError] = useState<string | null>(null);
 
   // Active pack-opening reveal state
   const [isRipping, setIsRipping] = useState(false);
@@ -80,30 +76,25 @@ export function App() {
 
   // Fullscreen modals
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
-  const [rewardPopup, setRewardPopup] = useState<{
-    song: ChristmasSong;
+  const [surprisePopup, setSurprisePopup] = useState<{
     source: 'pack' | 'slot';
-    winningCard?: FestiveCard | null;
+    featuredCard: FestiveCard;
+    stripCards: FestiveCard[];
+    rewardNumber: number;
   } | null>(null);
 
   useEffect(() => {
-    Promise.all([
-      fetch('./cards_manifest.json').then((r) => r.json()),
-      fetch('./songs_manifest.json')
-        .then((r) => (r.ok ? r.json() : CHRISTMAS_SONGS))
-        .catch(() => CHRISTMAS_SONGS),
-    ])
-      .then(([rawCards, rawSongs]: [RawCardManifest[], ChristmasSong[]]) => {
+    fetch('./cards_manifest.json')
+      .then((r) => r.json())
+      .then((rawCards: RawCardManifest[]) => {
         const enriched = enrichCards(rawCards);
         setCards(enriched);
-        if (Array.isArray(rawSongs) && rawSongs.length > 0) {
-          setSongs(rawSongs);
-        }
 
         const validIds = new Set(enriched.map((c) => c.id));
         try {
           const savedRaw =
             localStorage.getItem(STORAGE_KEY) ||
+            localStorage.getItem('samsonite_natale_2026_v2') ||
             localStorage.getItem('samsonite_natale_2026_v1');
           if (savedRaw) {
             const saved: Partial<SavedState> = JSON.parse(savedRaw);
@@ -113,8 +104,8 @@ export function App() {
               setOpenedPackCount(saved.openedPackCount || 0);
               setUnlockedIds((saved.unlockedIds || []).filter((id) => validIds.has(id)));
               setFavoriteIds((saved.favoriteIds || []).filter((id) => validIds.has(id)));
-              setUnlockedSongIds(saved.unlockedSongIds || []);
               setJackpotsWon(saved.jackpotsWon || 0);
+              setRewardsCount(saved.rewardsCount || 0);
               setLoading(false);
               return;
             }
@@ -139,15 +130,15 @@ export function App() {
       openedPackCount,
       unlockedIds,
       favoriteIds,
-      unlockedSongIds,
       jackpotsWon,
+      rewardsCount,
     };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       // Ignore quota errors
     }
-  }, [cards.length, packs, openedPackCount, unlockedIds, favoriteIds, unlockedSongIds, jackpotsWon]);
+  }, [cards.length, packs, openedPackCount, unlockedIds, favoriteIds, jackpotsWon, rewardsCount]);
 
   useEffect(() => {
     festiveAudio.enabled = soundOn;
@@ -157,61 +148,50 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [view, showPackSummary]);
 
-  // Background Radio Audio Engine
-  const pickNextRadioIndex = (cur: number, shuffle: boolean, total: number) => {
-    if (total <= 1) return 0;
-    if (!shuffle) return (cur + 1) % total;
-    let next = Math.floor(Math.random() * total);
-    if (next === cur) next = (cur + 1) % total;
-    return next;
+  const startRadioStream = (idx: number) => {
+    const audio = radioRef.current;
+    const st = CHRISTMAS_STATIONS[idx];
+    if (!audio || !st) return;
+    setRadioError(null);
+    setRadioBuffering(true);
+    if (audio.src !== st.streamUrl) {
+      audio.src = st.streamUrl;
+      audio.load();
+    }
+    audio.volume = 0.72;
+    audio
+      .play()
+      .then(() => {
+        setRadioPlaying(true);
+        setRadioBuffering(false);
+      })
+      .catch(() => {
+        setRadioPlaying(false);
+        setRadioBuffering(false);
+        setRadioError('Tocca di nuovo ▶ per avviare lo streaming');
+      });
   };
-
-  useEffect(() => {
-    const audio = radioAudioRef.current;
-    if (!audio || songs.length === 0) return;
-    const track = songs[radioIndex % songs.length];
-    if (!track) return;
-    const targetSrc = `./${track.file}`;
-    if (audio.getAttribute('data-track-id') !== track.id) {
-      audio.src = targetSrc;
-      audio.setAttribute('data-track-id', track.id);
-    }
-    if (radioPlaying) {
-      audio.play().catch(() => setRadioPlaying(false));
-    } else {
-      audio.pause();
-    }
-  }, [radioIndex, radioPlaying, songs]);
 
   const handleToggleRadio = () => {
-    if (songs.length === 0) return;
-    setRadioPlaying((p) => !p);
+    const audio = radioRef.current;
+    if (!audio) return;
+    if (radioPlaying || radioBuffering) {
+      audio.pause();
+      setRadioPlaying(false);
+      setRadioBuffering(false);
+    } else {
+      startRadioStream(stationIdx);
+    }
   };
 
-  const handleRadioNext = () => {
-    festiveAudio.playTap();
-    setRadioIndex((cur) => pickNextRadioIndex(cur, radioShuffle, songs.length));
-    setRadioPlaying(true);
-  };
-
-  const handleRadioPrev = () => {
-    festiveAudio.playTap();
-    setRadioIndex((cur) => (cur - 1 + songs.length) % songs.length);
-    setRadioPlaying(true);
-  };
-
-  const pauseRadioForPreview = () => {
-    if (radioPlaying) setRadioPlaying(false);
+  const handleSelectStation = (idx: number) => {
+    setStationIdx(idx);
+    startRadioStream(idx);
   };
 
   const cardMap = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const unlockedSet = useMemo(() => new Set(unlockedIds), [unlockedIds]);
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
-  const validSongIds = useMemo(() => new Set(songs.map((s) => s.id)), [songs]);
-  const unlockedValidSongsCount = useMemo(
-    () => unlockedSongIds.filter((id) => validSongIds.has(id)).length,
-    [unlockedSongIds, validSongIds]
-  );
 
   const packsRemaining = Math.max(0, packs.length - openedPackCount);
   const nextPackSize = packs[openedPackCount]?.length ?? 6;
@@ -246,20 +226,16 @@ export function App() {
     });
   };
 
-  const grantChristmasSongReward = (source: 'pack' | 'slot', winningCard?: FestiveCard | null) => {
-    if (songs.length === 0) return;
-    const lockedPool = songs.filter((s) => !unlockedSongIds.includes(s.id));
-    const chosen =
-      lockedPool.length > 0
-        ? lockedPool[Math.floor(Math.random() * lockedPool.length)]
-        : songs[Math.floor(Math.random() * songs.length)];
-
-    if (!unlockedSongIds.includes(chosen.id)) {
-      setUnlockedSongIds((prev) => (prev.includes(chosen.id) ? prev : [...prev, chosen.id]));
-    }
+  const showSurprise = (
+    source: 'pack' | 'slot',
+    featuredCard: FestiveCard,
+    stripCards: FestiveCard[]
+  ) => {
+    const nextNum = rewardsCount + 1;
+    setRewardsCount(nextNum);
     festiveAudio.playGiftUnlock();
     fireHolidayConfetti(true);
-    setRewardPopup({ song: chosen, source, winningCard: winningCard || null });
+    setSurprisePopup({ source, featuredCard, stripCards, rewardNumber: nextNum });
   };
 
   const handleOpenPack = () => {
@@ -295,7 +271,10 @@ export function App() {
       setShowPackSummary(true);
       if (!packRewardClaimed) {
         setPackRewardClaimed(true);
-        grantChristmasSongReward('pack');
+        const starCard = activePackCards[activePackCards.length - 1];
+        // Pick the top 3 rarest cards from this pack for the Photobooth strip!
+        const top3 = [...activePackCards].slice(-3).reverse();
+        if (starCard) showSurprise('pack', starCard, top3);
       }
       return;
     }
@@ -312,7 +291,12 @@ export function App() {
   const handleSlotJackpot = (winningCard: FestiveCard) => {
     setJackpotsWon((j) => j + 1);
     setUnlockedIds((prev) => (prev.includes(winningCard.id) ? prev : [...prev, winningCard.id]));
-    grantChristmasSongReward('slot', winningCard);
+    // Build a festive 3-photo strip: winning photo + 2 distinct crisp photos from the dinner
+    const others = cards
+      .filter((c) => c.sourceFilename !== winningCard.sourceFilename)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 2);
+    showSurprise('slot', winningCard, [winningCard, ...others]);
   };
 
   const handleUnlockAll = () => {
@@ -368,11 +352,21 @@ export function App() {
     <div className={`min-h-screen festive-bg relative flex flex-col ${hideBottomNav ? 'pb-5' : 'pb-20 sm:pb-10'}`}>
       <Snowfall />
 
-      {/* Persistent Background Radio Audio Element */}
+      {/* Persistent Audio-Only Christmas Radio Element (never stops on navigation!) */}
       <audio
-        ref={radioAudioRef}
+        ref={radioRef}
         preload="none"
-        onEnded={() => setRadioIndex((cur) => pickNextRadioIndex(cur, radioShuffle, songs.length))}
+        playsInline
+        onPlaying={() => {
+          setRadioPlaying(true);
+          setRadioBuffering(false);
+        }}
+        onWaiting={() => setRadioBuffering(true)}
+        onError={() => {
+          setRadioPlaying(false);
+          setRadioBuffering(false);
+          setRadioError('Stream momentaneamente occupato — prova un altro canale!');
+        }}
       />
 
       {/* Slim Sticky Header */}
@@ -425,25 +419,18 @@ export function App() {
               icon={<BookOpen className="w-4 h-4" />}
               label={`Album (${unlockedIds.length}/${cards.length})`}
             />
-            <NavPill
-              active={view === 'songs'}
-              onClick={() => navigateTo('songs')}
-              icon={<Music className="w-4 h-4" />}
-              label="Brani"
-              badge={`${unlockedValidSongsCount}/${songs.length}`}
-            />
           </nav>
 
-          {/* Right: Mini Radio Pill (when away from home) + SFX Toggle */}
+          {/* Right: Persistent Mini Radio Toggle + SFX Toggle */}
           <div className="flex items-center gap-1.5">
-            {view !== 'home' && songs.length > 0 && (
+            {view !== 'home' && (
               <button
                 type="button"
                 onClick={handleToggleRadio}
-                aria-label={radioPlaying ? 'Pausa musica natalizia' : 'Avvia musica natalizia'}
+                aria-label={radioPlaying ? 'Pausa Radio Natale' : 'Avvia Radio Natale'}
                 className={`inline-flex items-center gap-1 px-2.5 h-8 rounded-full border text-[11px] font-bold transition-all ${
                   radioPlaying
-                    ? 'bg-amber-300/20 border-amber-300/55 text-amber-200'
+                    ? 'bg-amber-300/20 border-amber-300/60 text-amber-200'
                     : 'bg-white/[0.07] border-white/15 text-amber-100/75'
                 }`}
               >
@@ -452,7 +439,7 @@ export function App() {
                 ) : (
                   <Play className="w-3 h-3 fill-current" />
                 )}
-                <span className="hidden xs:inline">Radio</span>
+                <span>Radio</span>
               </button>
             )}
 
@@ -484,30 +471,21 @@ export function App() {
               </div>
               <div className="mt-2.5">
                 <GuideBanner
-                  text={
-                    unlockedValidSongsCount === 0
-                      ? 'Accendi la Radio Natale e scegli un gioco! 🎄'
-                      : `Brani vinti: ${unlockedValidSongsCount}/${songs.length} — continua a giocare! 🎁`
-                  }
-                  highlight={unlockedValidSongsCount === 0}
+                  text="Avvia la musica natalizia qui sotto e scegli un gioco! 🎄"
+                  highlight={unlockedIds.length === 0}
                 />
               </div>
             </div>
 
-            {/* Radio Natale Player directly on the Game Hub! */}
+            {/* Audio-Only Continuous Christmas Radio Player */}
             <div className="w-full mb-3.5">
               <RadioPlayer
-                songs={songs}
-                currentIndex={radioIndex % Math.max(1, songs.length)}
+                stationIndex={stationIdx}
                 isPlaying={radioPlaying}
-                shuffleMode={radioShuffle}
+                isBuffering={radioBuffering}
+                errorMsg={radioError}
                 onTogglePlay={handleToggleRadio}
-                onPrev={handleRadioPrev}
-                onNext={handleRadioNext}
-                onToggleShuffle={() => {
-                  festiveAudio.playTap();
-                  setRadioShuffle((s) => !s);
-                }}
+                onSelectStation={handleSelectStation}
               />
             </div>
 
@@ -536,7 +514,7 @@ export function App() {
                   Bustine di Figurine Live
                 </h2>
                 <p className="mt-1 text-xs text-amber-100/80 leading-relaxed">
-                  Scopri tutte le <strong>89 figurine vive</strong> stile Harry Potter e completa ogni pacchetto per vincere un <strong>brano di Natale</strong>!
+                  Scopri tutte le <strong>89 figurine vive</strong> stile Harry Potter e completa ogni pacchetto per creare una <strong>Cartolina</strong> o un <strong>Photobooth di Natale</strong>!
                 </p>
 
                 <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 group-hover:translate-x-1 transition-transform">
@@ -568,7 +546,7 @@ export function App() {
                   Slot di Natale Samsonite
                 </h2>
                 <p className="mt-1 text-xs text-amber-100/80 leading-relaxed">
-                  Tira la leva! Fai uscire <strong>3 foto uguali</strong> della serata per la magia natalizia e scaricare un <strong>brano di Natale regalo</strong>!
+                  Tira la leva meccanica! Con <strong>3 foto uguali</strong> vinci la tua <strong>Cartolina di Auguri</strong> o <strong>Photobooth HD</strong> da condividere su WhatsApp!
                 </p>
 
                 <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 group-hover:translate-x-1 transition-transform">
@@ -578,32 +556,18 @@ export function App() {
               </button>
             </div>
 
-            {/* Compact Quick-Access Strip for Album & Songs */}
-            <div className="mt-3 grid grid-cols-2 gap-2.5 w-full">
-              <button
-                type="button"
-                onClick={() => navigateTo('album')}
-                className="rounded-2xl px-3.5 py-2.5 bg-white/[0.05] hover:bg-white/[0.09] border border-white/15 flex items-center justify-between text-left"
-              >
-                <div>
-                  <p className="text-xs font-extrabold text-amber-100">📖 Album Foto</p>
-                  <p className="text-[10px] text-amber-200/65">{unlockedIds.length}/{cards.length} sbloccate</p>
-                </div>
-                <ChevronRight className="w-4 h-4 text-amber-200/60" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigateTo('songs')}
-                className="rounded-2xl px-3.5 py-2.5 bg-white/[0.05] hover:bg-white/[0.09] border border-white/15 flex items-center justify-between text-left"
-              >
-                <div>
-                  <p className="text-xs font-extrabold text-amber-100">🎵 Brani Regalo</p>
-                  <p className="text-[10px] text-amber-200/65">{unlockedValidSongsCount}/{songs.length} pronti (.mp3)</p>
-                </div>
-                <Gift className="w-4 h-4 text-amber-300/80" />
-              </button>
-            </div>
+            {/* Compact Quick-Access Bar for Album */}
+            <button
+              type="button"
+              onClick={() => navigateTo('album')}
+              className="mt-3 w-full rounded-2xl px-4 py-3 bg-white/[0.05] hover:bg-white/[0.09] border border-white/15 flex items-center justify-between text-left"
+            >
+              <div>
+                <p className="text-xs font-extrabold text-amber-100">📖 Sfoglia l’Album Completo & Scarica le Foto</p>
+                <p className="text-[10px] text-amber-200/65">{unlockedIds.length} di {cards.length} figurine sbloccate</p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-amber-200/70" />
+            </button>
           </section>
         )}
 
@@ -615,7 +579,7 @@ export function App() {
                 <GuideBanner
                   text={
                     packsRemaining > 0
-                      ? 'Apri la bustina e scorri tutte le 6 foto per il regalo! 🎁'
+                      ? 'Apri la bustina e scorri tutte le 6 foto per la sorpresa! 🎁'
                       : 'Hai aperto tutte le bustine! 🎉'
                   }
                   highlight={openedPackCount === 0}
@@ -682,7 +646,7 @@ export function App() {
                       text={
                         revealIndex + 1 < activePackCards.length
                           ? 'Scorri tutte le foto per la sorpresa natalizia! 🎁'
-                          : 'Ultima foto! Tocca per aprire il regalo musicale 🎵'
+                          : 'Ultima foto! Tocca per aprire la sorpresa di Natale ✨'
                       }
                       highlight={revealIndex + 1 === activePackCards.length}
                       progress={{ current: revealIndex + 1, total: activePackCards.length }}
@@ -817,8 +781,6 @@ export function App() {
             <ChristmasSlot
               cards={cards}
               jackpotsWon={jackpotsWon}
-              songsUnlockedCount={unlockedValidSongsCount}
-              totalSongs={songs.length}
               onJackpot={handleSlotJackpot}
               onOpenCard={(card) => {
                 festiveAudio.playTap();
@@ -934,23 +896,11 @@ export function App() {
             )}
           </section>
         )}
-
-        {/* ================= VIEW 4: CHRISTMAS SONGS JUKEBOX ================= */}
-        {view === 'songs' && (
-          <section>
-            <SongsJukebox
-              songs={songs}
-              unlockedSongIds={unlockedSongIds}
-              onGoPlay={() => navigateTo('home')}
-              onStartPreview={pauseRadioForPreview}
-            />
-          </section>
-        )}
       </main>
 
-      {/* Slim Floating Bottom Navigation */}
+      {/* Clean 3-Tab Floating Bottom Navigation */}
       {!hideBottomNav && (
-        <nav className="sm:hidden fixed bottom-2.5 inset-x-3 z-40 rounded-full bg-[#1a070e]/92 backdrop-blur-xl border border-amber-200/25 shadow-[0_10px_30px_rgba(0,0,0,0.75)] p-1 grid grid-cols-4 gap-1">
+        <nav className="sm:hidden fixed bottom-2.5 inset-x-4 z-40 rounded-full bg-[#1a070e]/92 backdrop-blur-xl border border-amber-200/25 shadow-[0_10px_30px_rgba(0,0,0,0.75)] p-1 grid grid-cols-3 gap-1">
           <MobileTabBtn
             active={view === 'home' || view === 'packs'}
             onClick={() => navigateTo('home')}
@@ -967,13 +917,7 @@ export function App() {
             active={view === 'album'}
             onClick={() => navigateTo('album')}
             icon={<BookOpen className="w-4 h-4" />}
-            label={`Album ${unlockedIds.length}`}
-          />
-          <MobileTabBtn
-            active={view === 'songs'}
-            onClick={() => navigateTo('songs')}
-            icon={<Music className="w-4 h-4" />}
-            label={`Brani ${unlockedValidSongsCount}/${songs.length}`}
+            label={`Album ${unlockedIds.length}/${cards.length}`}
           />
         </nav>
       )}
@@ -1004,14 +948,14 @@ export function App() {
         />
       )}
 
-      {/* Christmas Song Gift / Slot Jackpot Reward Modal */}
-      {rewardPopup && (
-        <SongRewardModal
-          song={rewardPopup.song}
-          source={rewardPopup.source}
-          winningCard={rewardPopup.winningCard}
-          onStartPreview={pauseRadioForPreview}
-          onClose={() => setRewardPopup(null)}
+      {/* Christmas Surprise / Slot Jackpot Modal (Cartolina + Photobooth Choice) */}
+      {surprisePopup && (
+        <SurpriseModal
+          source={surprisePopup.source}
+          featuredCard={surprisePopup.featuredCard}
+          stripCards={surprisePopup.stripCards}
+          rewardNumber={surprisePopup.rewardNumber}
+          onClose={() => setSurprisePopup(null)}
         />
       )}
     </div>
